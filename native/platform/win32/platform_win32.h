@@ -44,6 +44,25 @@ enum {
     PLATFORM_EVENT_MOUSE_WHEEL = 9
 };
 
+enum {
+    PLATFORM_EVENT_FLAG_KEY_REPEAT = 1u << 0,
+    PLATFORM_EVENT_FLAG_MOUSE_HORIZONTAL_WHEEL = 1u << 1
+};
+
+enum {
+    PLATFORM_MODIFIER_SHIFT = 1u << 0,
+    PLATFORM_MODIFIER_CONTROL = 1u << 1,
+    PLATFORM_MODIFIER_ALT = 1u << 2
+};
+
+enum {
+    PLATFORM_MOUSE_BUTTON_LEFT = 1,
+    PLATFORM_MOUSE_BUTTON_RIGHT = 2,
+    PLATFORM_MOUSE_BUTTON_MIDDLE = 3,
+    PLATFORM_MOUSE_BUTTON_X1 = 4,
+    PLATFORM_MOUSE_BUTTON_X2 = 5
+};
+
 typedef struct PlatformError {
     int32_t status;
     uint32_t native_code;
