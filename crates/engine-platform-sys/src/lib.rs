@@ -33,6 +33,19 @@ pub const PLATFORM_EVENT_MOUSE_BUTTON_DOWN: u32 = 7;
 pub const PLATFORM_EVENT_MOUSE_BUTTON_UP: u32 = 8;
 pub const PLATFORM_EVENT_MOUSE_WHEEL: u32 = 9;
 
+pub const PLATFORM_EVENT_FLAG_KEY_REPEAT: u32 = 1 << 0;
+pub const PLATFORM_EVENT_FLAG_MOUSE_HORIZONTAL_WHEEL: u32 = 1 << 1;
+
+pub const PLATFORM_MODIFIER_SHIFT: u32 = 1 << 0;
+pub const PLATFORM_MODIFIER_CONTROL: u32 = 1 << 1;
+pub const PLATFORM_MODIFIER_ALT: u32 = 1 << 2;
+
+pub const PLATFORM_MOUSE_BUTTON_LEFT: u32 = 1;
+pub const PLATFORM_MOUSE_BUTTON_RIGHT: u32 = 2;
+pub const PLATFORM_MOUSE_BUTTON_MIDDLE: u32 = 3;
+pub const PLATFORM_MOUSE_BUTTON_X1: u32 = 4;
+pub const PLATFORM_MOUSE_BUTTON_X2: u32 = 5;
+
 /// Opaque native window. Its fields are owned and defined by the C backend.
 #[repr(C)]
 pub struct PlatformWindow {
