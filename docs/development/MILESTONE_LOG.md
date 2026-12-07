@@ -29,6 +29,29 @@ This log records verified progress. Planned work belongs in [Roadmap](../ROADMAP
 
 M0 remains in progress until the remaining environment and hardware checks are completed or explicitly deferred with a recorded reason.
 
-## M1 and later
+## M1 — Native Win32 platform
 
-No implementation evidence is recorded for M1 or later milestones. Use [Roadmap](../ROADMAP.md) for acceptance criteria. Do not mark future milestones complete until tested.
+**Status:** In progress; ABI foundation staged on `work/m1.1-platform-ffi-foundation`. No Windows-target build or runtime window test has been recorded yet.
+
+### M1.1 — FFI and native build foundation
+
+- ABI v1 declarations added to `crates/engine-platform-sys/src/lib.rs`.
+- Matching C declarations and compile-time structure-size assertions added under `native/platform/win32/`.
+- The low-level sys crate is registered in the Cargo workspace and uses the `cc` build dependency.
+- Rust tests for ABI version and shared-structure layout are present but have not yet been run on the target toolchain.
+- [ ] Run `cargo check -p engine-platform-sys -vv` on Windows x64 and verify UCRT64 GCC selection.
+- [ ] Run `cargo test -p engine-platform-sys` on Windows x64.
+- [ ] Regenerate and commit `Cargo.lock` after Cargo resolves the new build dependency.
+
+### Remaining M1 work
+
+- [ ] Implement Win32 window creation and destruction.
+- [ ] Implement the message pump and event translation.
+- [ ] Implement and test the safe Rust `engine-platform` wrapper.
+- [ ] Verify event delivery, thread affinity, resize/minimize/restore, and shutdown behavior.
+
+M1 is not accepted until its full roadmap acceptance criteria have been verified on Windows.
+
+## M2 and later
+
+No implementation or test evidence is recorded for M2 or later milestones. Use [Roadmap](../ROADMAP.md) for their acceptance criteria. Do not mark future milestones complete until tested.
