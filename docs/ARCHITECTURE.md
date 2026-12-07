@@ -187,9 +187,9 @@ session:
 
   Cargo workspace check   `cargo check --workspace` succeeded          Passed
 
-  Repository              `git init` succeeded                         Initialized; initial
-                                                                       commit not evidenced
-                                                                       here
+  Repository              `git init` succeeded                         Initialized; initial commit
+                                                                       and documentation commits
+                                                                       exist on `main`
   --------------------------------------------------------------------------------------------
 ```
 
