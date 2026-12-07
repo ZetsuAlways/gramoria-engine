@@ -2,59 +2,29 @@
 
 **Last reviewed:** 2026-12-07
 
+This file tracks unresolved technical questions and behaviors that have not yet been verified on the target environment. An item is resolved only when its stated evidence is recorded.
+
 ## Open / unverified
 
-```txt
-  -------------------------------------------------------------------------------
-  ID                Item                 Impact                 Next action
-  ----------------- -------------------- ---------------------- -----------------
-  KI-001            Initial Git commit   Repository baseline    Check
-                    status has not been  may not be recoverable `git status` and
-                    evidenced in the     as a clean checkpoint. `git log`; create
-                    current project                             the initial
-                    record.                                     commit if
-                                                                appropriate.
-
-  KI-002            Cargo `cc`           Native C build could   Add the build
-                    build-script         select an unintended   dependency when
-                    compiler selection   compiler.              M1 starts and
-                    has not yet been                            inspect verbose
-                    verified.                                   build output.
-
-  KI-003            Device-level         Cannot yet create a    Query device
-                    `VK_KHR_swapchain`   presentation-capable   extensions
-                    support is           logical device.        through the
-                    unverified.                                 Vulkan prototype.
-
-  KI-004            Win32 surface        Renderer may not be    Create a Win32
-                    presentation support able to present on a   surface and query
-                    is unverified for    selected adapter.      queue-family
-                    both adapters.                              presentation
-                                                                support.
-
-  KI-005            Swapchain creation   M4 acceptance gate is  Complete M3 then
-                    and clear-frame      not met.               M4.
-                    presentation are                            
-                    unverified.                                 
-
-  KI-006            Runtime display of   Compile/link success   Run the probe
-                    the minimal Win32    is known; visible      again and confirm
-                    probe was not        runtime behavior may   the window
-                    separately confirmed need confirmation.     appears and
-                    in the written                              closes normally.
-                    record.                                     
-  -------------------------------------------------------------------------------
-```
+| ID | Item | Impact | Next action |
+|---|---|---|---|
+| KI-001 | Cargo `cc` build-script compiler selection is not verified. | Native C compilation may use an unintended compiler. | When the platform sys crate/build script is introduced, inspect verbose Cargo output and confirm UCRT64 GCC selection. |
+| KI-002 | Device-level `VK_KHR_swapchain` support is unverified. | A selected device may not support presentation. | Query device extensions in the Vulkan prototype. |
+| KI-003 | Win32 surface presentation support is unverified. | No queue may be able to present to the created surface on a selected adapter. | Create the surface and query queue-family presentation support. |
+| KI-004 | Swapchain creation and clear-frame presentation are unverified. | The M4 acceptance gate is not met. | Complete M3, then implement and test M4. |
+| KI-005 | Runtime behavior of the minimal Win32 probe is not separately recorded. | Compile/link success does not prove visible window behavior. | Confirm the probe window appears and closes normally, if this was not already observed. |
 
 ## Resolved / observed
 
--   Rust toolchain file typo was corrected to use the stable channel.
--   `cargo check --workspace` succeeded.
--   UCRT64 GCC and G++ executables were found.
--   G++ version `16.2.0` was reported.
--   Minimal Win32 C probe compilation succeeded.
+- The Git repository has an initial commit and subsequent documentation commits on `main`.
+- The Rust toolchain file was corrected to use the stable channel.
+- `cargo check --workspace` succeeded (reported during environment setup).
+- UCRT64 GCC and G++ executables were found.
+- G++ version `16.2.0` was reported.
+- The minimal Win32 C probe compiled and linked against `user32`.
+- Vulkan loader summary enumerated NVIDIA GeForce MX130 and Intel UHD Graphics 620.
+- The Vulkan summary listed `VK_KHR_surface`, `VK_KHR_win32_surface`, `VK_EXT_debug_utils`, and the Khronos validation layer.
 
 ## Issue policy
 
-Do not remove an issue simply because code was written. Close it only
-after the relevant behavior has been tested and evidence is recorded.
+Do not close an issue merely because code was written or a prerequisite was observed. Close it only after the relevant behavior has been tested and the evidence is recorded. If an item is deferred, retain it and document the reason.
