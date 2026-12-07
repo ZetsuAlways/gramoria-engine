@@ -26,6 +26,8 @@ _Static_assert(sizeof(PlatformWindowDesc) == 32, "PlatformWindowDesc ABI size mi
 _Static_assert(sizeof(PlatformEvent) == 40, "PlatformEvent ABI size mismatch");
 #endif
 
+static LRESULT CALLBACK platform_window_proc(HWND hwnd, UINT message, WPARAM w_param, LPARAM l_param);
+
 static const wchar_t PLATFORM_WINDOW_CLASS_NAME[] = L"GramoriaEngineWindowClassV1";
 static INIT_ONCE g_window_class_once = INIT_ONCE_STATIC_INIT;
 
@@ -104,7 +106,7 @@ static BOOL CALLBACK platform_register_window_class(
     ZeroMemory(&window_class, sizeof(window_class));
     window_class.cbSize = sizeof(window_class);
     window_class.style = CS_HREDRAW | CS_VREDRAW;
-    window_class.lpfnWndProc = DefWindowProcW;
+    window_class.lpfnWndProc = platform_window_proc;
     window_class.hInstance = instance;
     window_class.hCursor = LoadCursorW(NULL, IDC_ARROW);
     window_class.lpszClassName = PLATFORM_WINDOW_CLASS_NAME;
@@ -123,6 +125,10 @@ static BOOL CALLBACK platform_register_window_class(
          * is the class we expect before reusing it.
          */
         if (!GetClassInfoExW(instance, PLATFORM_WINDOW_CLASS_NAME, &window_class)) {
+            return FALSE;
+        }
+        if (window_class.lpfnWndProc != platform_window_proc) {
+            SetLastError(ERROR_CLASS_ALREADY_EXISTS);
             return FALSE;
         }
     }
