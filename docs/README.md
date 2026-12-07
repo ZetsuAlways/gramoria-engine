@@ -1,39 +1,45 @@
-# Gramoria documentation pack
+# Documentation Index
 
-This folder contains the initial project documentation baseline.
+This directory contains the project brief, requirements, architecture, implementation guidance, milestone plan, and verification records for Gramoria.
 
-## Included documents
+## Start here
 
--   `PROJECT_BRIEF.md` --- vision, scope, and success condition.
--   `REQUIREMENTS.md` --- project-level requirements and gameplay gate.
--   `ARCHITECTURE.md` --- architecture baseline supplied for this
-    project.
--   `ROADMAP.md` --- milestones and acceptance criteria.
--   `DECISIONS.md` --- decision register.
--   `BUILD_AND_TEST.md` --- observed toolchain and build/test commands.
--   `CODING_STANDARDS.md` --- initial implementation conventions.
--   `testing/TEST_STRATEGY.md` --- test layers and milestone gates.
--   `testing/GPU_COMPATIBILITY.md` --- observed GPU inventory and
-    pending checks.
--   `development/CHANGELOG.md` --- initial documentation history.
--   `development/KNOWN_ISSUES.md` --- open and unverified items.
--   `development/MILESTONE_LOG.md` --- evidence-based progress record.
+1. [Project brief](PROJECT_BRIEF.md) — project vision, scope, and success condition.
+2. [Requirements](REQUIREMENTS.md) — normative project requirements.
+3. [Architecture](ARCHITECTURE.md) — runtime ownership, subsystem boundaries, and technical design.
+4. [Architecture decisions](DECISIONS.md) — accepted and proposed architecture decisions.
+5. [Roadmap](ROADMAP.md) — milestone sequence and acceptance criteria.
+6. [Build and test](BUILD_AND_TEST.md) — toolchain, build commands, and evidence policy.
+7. [Coding standards](CODING_STANDARDS.md) — language and code-quality conventions.
+8. [Contributing](CONTRIBUTING.md) — contribution and review workflow.
 
-## Installation
+## System design notes
 
-Extract the archive into the repository root and merge the included
-`docs/` directory with any existing documentation. The architecture
-source is included as `docs/ARCHITECTURE.md`.
+These documents describe intended responsibilities and boundaries. They are design guidance, not evidence that the systems have been implemented.
 
-If your repository already contains a newer `ARCHITECTURE.md`, compare
-before overwriting it. Keep historical architecture snapshots in version
-control.
+- [Engine core](systems/ENGINE_CORE.md)
+- [Platform backend](systems/PLATFORM.md)
+- [Vulkan renderer](systems/RENDERER.md)
+- [Asset pipeline](systems/ASSET_PIPELINE.md)
+- [Gameplay systems](systems/GAMEPLAY.md)
+
+## Testing records
+
+- [Test strategy](testing/TEST_STRATEGY.md) — unit, integration, and hardware test layers.
+- [GPU compatibility](testing/GPU_COMPATIBILITY.md) — observed adapter inventory and unverified presentation requirements.
+
+## Development records
+
+- [Changelog](development/CHANGELOG.md) — project-level milestones and documentation changes.
+- [Known issues](development/KNOWN_ISSUES.md) — unresolved and unverified items.
+- [Milestone log](development/MILESTONE_LOG.md) — evidence-based progress tracking.
 
 ## Status vocabulary
 
--   **Implemented / Passed:** behavior exists and the stated test was
-    run successfully.
--   **Planned:** intended but not implemented.
--   **Unverified:** not yet tested on the actual target environment.
--   **Proposed:** candidate decision that still requires prototype
-    validation.
+- **Implemented / Passed:** implementation exists and the stated verification was actually run successfully.
+- **Planned:** intended work that has not been implemented.
+- **Proposed:** a candidate technical decision that still requires validation or approval.
+- **Unverified:** evidence is not yet available for the stated behavior.
+- **Blocked:** work must wait for a prerequisite or milestone gate.
+
+The Git repository is the source of truth. Update the relevant documentation when implementation, architecture, build procedures, or verified milestone status changes.
