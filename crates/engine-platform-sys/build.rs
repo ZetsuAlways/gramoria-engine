@@ -27,6 +27,8 @@ fn main() {
     println!("cargo:rerun-if-env-changed=CC_x86_64_pc_windows_gnu");
     println!("cargo:rerun-if-env-changed=CFLAGS_x86_64_pc_windows_gnu");
 
+    println!("cargo:rustc-link-lib=user32");
+
     cc::Build::new()
         .file(source)
         .include(native_dir)
