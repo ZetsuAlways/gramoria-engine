@@ -1,0 +1,27 @@
+# Rust build artifacts
+/target/
+target/
+
+# Native build artifacts
+/build/
+/dist/
+*.obj
+*.o
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.lib
+*.exp
+
+# IDE and editor
+.vs/
+.env.*
+!.env.example
+
+# Generated shader binaries
+*.spv
+
+# OS files
+Thumbs.db
+.DS_Store
