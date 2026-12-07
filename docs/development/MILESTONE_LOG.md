@@ -21,7 +21,7 @@ This log records verified progress. Planned work belongs in [Roadmap](../ROADMAP
 
 ### Remaining
 
-- [ ] Verify the Cargo `cc` build script uses the intended UCRT64 compiler when the native build script is introduced.
+- [x] Verbose Cargo build output showed `cc` invoking `gcc.exe` for the Windows x64 GNU target; the developer confirmed the UCRT64 toolchain directory is on `PATH`.
 - [ ] Verify device-level swapchain support and Win32 surface presentation.
 - [ ] Confirm runtime behavior of the minimal Win32 probe if not already visually confirmed.
 
@@ -31,24 +31,31 @@ M0 remains in progress until the remaining environment and hardware checks are c
 
 ## M1 — Native Win32 platform
 
-**Status:** In progress; ABI foundation staged on `work/m1.1-platform-ffi-foundation`. No Windows-target build or runtime window test has been recorded yet.
+**Status:** In progress on `work/m1.1-platform-ffi-foundation`. M1.1 FFI/build foundation is verified; M1.2 Win32 window implementation is staged and awaiting a Windows-target build and runtime test.
 
 ### M1.1 — FFI and native build foundation
 
 - ABI v1 declarations added to `crates/engine-platform-sys/src/lib.rs`.
 - Matching C declarations and compile-time structure-size assertions added under `native/platform/win32/`.
 - The low-level sys crate is registered in the Cargo workspace and uses the `cc` build dependency.
-- Rust tests for ABI version and shared-structure layout are present but have not yet been run on the target toolchain.
-- [ ] Run `cargo check -p engine-platform-sys -vv` on Windows x64 and verify UCRT64 GCC selection.
-- [ ] Run `cargo test -p engine-platform-sys` on Windows x64.
-- [ ] Regenerate and commit `Cargo.lock` after Cargo resolves the new build dependency.
+- [x] `cargo check -p engine-platform-sys` succeeded on Windows x64 GNU after a clean rebuild.
+- [x] Verbose build output confirmed the C translation unit was compiled and archived by the `cc` build script.
+- [x] `cargo test -p engine-platform-sys`: 2 passed, 0 failed (ABI version and C/Rust structure layout).
+- [ ] Commit the regenerated `Cargo.lock` containing the `cc` build dependency and its resolved transitive dependencies.
+
+### M1.2 — Win32 window implementation
+
+- Win32 window creation/destruction, UTF-8 title conversion, message pumping, and event translation have been added to `native/platform/win32/platform_win32.c`.
+- The ABI header and Rust FFI declarations now share input event, modifier, mouse-button, and repeat-flag constants.
+- The build script now links `user32`.
+- [ ] Build and test the new C backend on Windows x64 GNU; no compile result is claimed yet.
+- [ ] Verify visible window creation, close request, resize, focus, keyboard, mouse, minimize/restore, and destruction.
+- [ ] Verify Per-Monitor V2 behavior on the supported Windows version and multi-monitor DPI transitions.
 
 ### Remaining M1 work
 
-- [ ] Implement Win32 window creation and destruction.
-- [ ] Implement the message pump and event translation.
 - [ ] Implement and test the safe Rust `engine-platform` wrapper.
-- [ ] Verify event delivery, thread affinity, resize/minimize/restore, and shutdown behavior.
+- [ ] Verify event delivery, thread affinity, resize/minimize/restore, and shutdown behavior end-to-end.
 
 M1 is not accepted until its full roadmap acceptance criteria have been verified on Windows.
 
