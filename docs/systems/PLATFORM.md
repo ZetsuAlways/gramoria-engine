@@ -1,6 +1,6 @@
 # Platform Backend
 
-**Status:** ABI foundation specified; Win32 runtime implementation not started.
+**Status:** ABI v1 is implemented and tested at the FFI/layout level. The Win32 window backend is implemented in the M1.2 work branch but still requires a Windows-target build and runtime verification.
 
 ## 1. Purpose
 
@@ -74,7 +74,9 @@ The C translation unit contains compile-time layout assertions. Rust tests check
 - `out_window` is required and is initialized to null before creation begins.
 - `PLATFORM_WINDOW_FLAG_RESIZABLE` enables a resizable window. Unknown flag bits are rejected in ABI v1.
 
-The process DPI-awareness policy and the exact conversion between requested pixel dimensions and Win32 DPI behavior remain open and must be decided before the window implementation is accepted.
+The initial backend selects **Per-Monitor V2** process DPI awareness before creating its first window. This requires Windows 10 version 1703 or later. If the host process has already selected a different DPI-awareness mode (for example, through its application manifest), window creation reports `PLATFORM_STATUS_UNSUPPORTED` rather than silently changing coordinate behavior. The process-wide policy must eventually move to the game executable's application manifest when the executable packaging is established.
+
+Requested width and height describe the client area in physical pixels. The backend adjusts the outer window rectangle for the active system DPI and responds to `WM_DPICHANGED` by applying Windows' suggested outer rectangle. Runtime verification on a multi-monitor setup remains outstanding.
 
 ### Event polling
 
@@ -94,7 +96,7 @@ The event payload uses these conventions:
 
 `out_has_event` is an integer boolean (0 or 1). A close request is sticky and can also be queried through `platform_window_should_close`; polling the event does not clear the close state. The caller decides when to destroy the window.
 
-Keyboard mapping, mouse-button numbering, modifier bits, and repeat-flag masks must be documented alongside their implementation before input events are considered complete.
+Keyboard codes are Win32 virtual-key values. Mouse button codes are left=1, right=2, middle=3, X1=4, and X2=5. Modifier bits are Shift=bit 0, Control=bit 1, and Alt=bit 2. Event flag bit 0 indicates a repeated key-down; bit 1 indicates a horizontal wheel event. Wheel values are signed Win32 wheel deltas (normally multiples of `WHEEL_DELTA`); the backend does not convert them into abstract lines or pixels.
 
 ### Native handles
 
@@ -118,15 +120,15 @@ The safe layer will own the opaque handle, expose Rust error/event types, and pr
 
 Compile native C from `crates/engine-platform-sys/build.rs` using the `cc` crate. The build script currently restricts this initial backend to Windows x86_64 and compiles the ABI translation unit.
 
-The first C translation unit only validates the ABI version and shared structure layout. Win32 API calls and the `user32` link dependency will be added with window creation in the next implementation step.
+The C translation unit implements the Win32 window lifecycle and message translation. The build script links `user32` and compiles the backend through the `cc` crate. The implementation uses Win32 APIs directly and introduces no SDL3 or GLFW dependency.
 
-Verify that Cargo invokes the intended MSYS2 UCRT64 GCC using verbose build output. The compiler selection is not yet verified.
+The backend has not yet been built or run after the M1.2 implementation. Verify the C compiler selection and linker output with a clean verbose Cargo build on Windows x64.
 
 ## 7. Testing
 
 M1 platform verification will include:
 
-- C/Rust ABI version and structure-layout agreement.
+- C/Rust ABI version and structure-layout agreement (M1.1 tests reported passing on Windows x64 GNU).
 - Window creation and destruction.
 - Event delivery for close, resize, focus, keyboard, and mouse.
 - Correct behavior when the OS message queue contains multiple events.
