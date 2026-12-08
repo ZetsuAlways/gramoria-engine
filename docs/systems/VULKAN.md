@@ -86,3 +86,26 @@ cargo run -p engine --example vulkan_surface_diagnostics
 ```
 
 The developer verified this path on Windows x64. `cargo fmt --all -- --check`, `cargo check --workspace`, `cargo test --workspace` (9 passed, 0 failed), and `cargo clippy --workspace --all-targets -- -D warnings` all completed successfully. The diagnostics example reported successful surface creation, surface destruction, and instance/loader teardown. Its window is intentionally short-lived because the example does not run an event loop. Physical-device enumeration and presentation support queries remain separate M3.2/M3.3 work.
+
+
+## 8. M3.2 — Physical-device and surface inventory
+
+`VulkanDeviceInventory::query(&VulkanInstance, &VulkanSurface)` enumerates the physical devices exposed by the live instance and creates a diagnostic snapshot for each one.
+
+For each device, the snapshot records:
+
+- Physical-device name, type, vendor ID, device ID, API version, and raw driver-version value.
+- Device extension list and whether `VK_KHR_swapchain` is advertised.
+- Vulkan 1.0 core features returned by `vkGetPhysicalDeviceFeatures`; the example prints the complete structure and a smaller set of commonly inspected renderer features.
+- Every queue family's queue count, queue flags, timestamp-valid bits, minimum image-transfer granularity, and result of `vkGetPhysicalDeviceSurfaceSupportKHR` for this exact surface.
+- Surface capabilities, supported formats, and present modes.
+
+The raw driver-version value is retained without decoding because its representation is vendor-specific. The inventory is a snapshot and does not enable features or create a device. Its physical-device handles are non-owning and tied to the lifetime of the originating Vulkan instance.
+
+Run:
+
+```powershell
+cargo run -p engine --example vulkan_device_inventory
+```
+
+M3.2 remains unverified until this diagnostic is built and run on the target Windows x64 machine. M3.3 will use the observed data to implement an explicit device/queue selection policy. No logical device or swapchain is created in M3.2.
