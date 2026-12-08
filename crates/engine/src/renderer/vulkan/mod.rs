@@ -1,9 +1,11 @@
 //! Direct Vulkan integration built on top of `ash`.
 
+mod device_inventory;
 mod instance;
 mod loader;
 mod surface;
 
+pub use device_inventory::{DeviceFeatureSummary, PhysicalDeviceInfo, QueueFamilyInfo, VulkanDeviceInventory};
 pub use instance::VulkanInstance;
 pub use loader::{ApiVersion, VulkanCapabilities, VulkanError, VulkanLoader};
 pub use surface::VulkanSurface;
