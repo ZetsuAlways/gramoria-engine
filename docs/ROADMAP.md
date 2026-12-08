@@ -42,6 +42,11 @@ Acceptance criteria:
 
 **Goal:** Initialize Vulkan through `ash`.
 
+Implementation slices:
+
+- **M2.1 — Loader discovery:** load the system Vulkan loader, enumerate its API version, global instance extensions, and layers, and report availability without creating an instance.
+- **M2.2 — Instance and diagnostics:** create the Vulkan instance, enable required platform extensions, conditionally enable validation/debug-utils, and establish explicit destruction order.
+
 Acceptance criteria:
 
 - [ ] Loader version and instance extensions/layers are enumerated.
