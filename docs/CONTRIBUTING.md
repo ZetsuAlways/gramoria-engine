@@ -6,11 +6,12 @@ Gramoria is a custom 3D engine and Action RPG project. The engine is the primary
 
 ## 1. Before making a change
 
-1. Read the [Project Brief](PROJECT_BRIEF.md) to understand the project goals and constraints.
-2. Read the [Architecture](ARCHITECTURE.md) and [Architecture Decision Records](DECISIONS.md) before changing subsystem boundaries or technical direction.
-3. Follow the [Coding Standards](CODING_STANDARDS.md).
-4. Check the [Build and Test Guide](BUILD_AND_TEST.md) for the supported development environment and verification commands.
-5. Check existing issues and current work to avoid duplicating effort.
+1. Read the root [Project Rules](../RULES.md). They are the mandatory source for naming, directory layout, code conventions, formatting, testing, and Git workflow.
+2. Read the [Project Brief](PROJECT_BRIEF.md) to understand the project goals and constraints.
+3. Read the [Architecture](ARCHITECTURE.md) and [Architecture Decision Records](DECISIONS.md) before changing subsystem boundaries or technical direction.
+4. Follow the [Coding Standards](CODING_STANDARDS.md) for language-specific implementation guidance.
+5. Check the [Build and Test Guide](BUILD_AND_TEST.md) for the supported development environment and verification commands.
+6. Check existing issues and current work to avoid duplicating effort.
 
 The repository and its documentation are the project's source of truth. If local work is not pushed yet, make sure it is preserved before synchronizing or replacing files.
 
