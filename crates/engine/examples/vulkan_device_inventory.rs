@@ -18,7 +18,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("Vulkan physical-device inventory");
     println!("================================");
 
-    let inventory = VulkanDeviceInventory::query(&instance, &surface)?;
+    let inventory = VulkanDeviceInventory::query(&surface)?;
     if inventory.is_empty() {
         println!("No Vulkan physical devices were enumerated.");
     }
