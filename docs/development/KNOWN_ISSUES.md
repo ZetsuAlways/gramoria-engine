@@ -34,6 +34,8 @@ This file tracks unresolved technical questions and behaviors that have not yet 
 - M2.1 Vulkan loader discovery was built and run on Windows x64; `cargo clippy --workspace --all-targets -- -D warnings` passed, workspace tests passed (9 passed, 0 failed), and the diagnostics example reported Vulkan loader 1.4.363 with Win32 surface extensions, debug-utils, and Khronos validation available.
 - The Vulkan summary listed `VK_KHR_surface`, `VK_KHR_win32_surface`, `VK_EXT_debug_utils`, and the Khronos validation layer.
 
+- M3.2 physical-device inventory was run on Windows x64. The supplied output confirmed `VK_KHR_swapchain`, graphics/present queue support, and nonempty surface format/present-mode lists for both reported adapters. The NVIDIA MX130 reported Vulkan 1.4.312 and meets the Vulkan 1.1 API baseline; Intel UHD 620 reported Vulkan 1.0.50 and is therefore ineligible under the engine baseline. This verifies the hardware inventory facts, not the later M3.3 policy implementation or M4 presentation.
+
 ## Issue policy
 
 Do not close an issue merely because code was written or a prerequisite was observed. Close it only after the relevant behavior has been tested and the evidence is recorded. If an item is deferred, retain it and document the reason.
