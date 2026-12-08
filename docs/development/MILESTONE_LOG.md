@@ -91,15 +91,15 @@ M1 is not accepted until its full roadmap acceptance criteria have been verified
 
 The M2.1 diagnostics path creates no Vulkan instance, debug messenger, surface, physical device, or swapchain.
 
-### M2.2 — Instance and diagnostics (implementation; verification pending)
+### M2.2 — Instance and diagnostics (instance lifecycle verified on Windows x64)
 
 - Added `VulkanInstance<'loader>`, which ties its lifetime to `VulkanLoader` and owns the ash instance.
 - Requests Vulkan 1.1, requires the two Win32 surface instance extensions, and conditionally enables the Khronos validation layer and debug-utils.
 - Added a debug callback and explicit teardown order: debug messenger, instance, then loader.
 - Added the `vulkan_instance_diagnostics` example and documented its verification procedure.
-- [ ] Run `cargo fmt --all -- --check`, `cargo check --workspace`, `cargo test --workspace`, and `cargo clippy --workspace --all-targets -- -D warnings` against this M2.2 revision.
-- [ ] Run `cargo run -p engine --example vulkan_instance_diagnostics` on Windows x64 and confirm instance creation and teardown.
-- [ ] Confirm that validation output contains no unresolved Vulkan errors during instance creation and destruction.
+- [ ] Run `cargo fmt --all -- --check`, `cargo check --workspace`, `cargo test --workspace`, and `cargo clippy --workspace --all-targets -- -D warnings` against this M2.2 revision; results have not yet been provided for this revision.
+- [x] Developer ran `cargo run -p engine --example vulkan_instance_diagnostics` on Windows x64; output confirmed successful instance creation and destruction.
+- [x] The supplied diagnostic output reported validation layer and debug-utils as enabled; no validation messages appeared in the captured output.
 
 M2.2 does not create a surface or query physical devices; those belong to M3.
 
