@@ -5,6 +5,7 @@
 - Added `engine-platform` to the Cargo workspace and connected it to `engine-platform-sys`.
 - Added thread-affine window ownership, typed event decoding, native error reporting, borrowed Win32 handles, and explicit destruction.
 - Added unit tests for event decoding; compilation and test execution are still pending on Windows x64 GNU.
+- Marked Cargo.lock regeneration as pending so the committed lockfile captures the newly added workspace crates and resolved native build dependency graph.
 - Recorded initial DPI sizing and thread-wide `WM_QUIT` behavior as issues to verify before expanding platform lifecycle support.
 
 
