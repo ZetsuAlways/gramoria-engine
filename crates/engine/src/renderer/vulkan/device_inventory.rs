@@ -37,6 +37,43 @@ impl From<vk::PhysicalDeviceFeatures> for DeviceFeatureSummary {
     }
 }
 
+/// Vulkan 1.1 core feature support, queried only when the physical device
+/// advertises Vulkan 1.1 or newer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Vulkan11FeatureSummary {
+    pub storage_buffer16_bit_access: bool,
+    pub uniform_and_storage_buffer16_bit_access: bool,
+    pub storage_push_constant16: bool,
+    pub storage_input_output16: bool,
+    pub multiview: bool,
+    pub multiview_geometry_shader: bool,
+    pub multiview_tessellation_shader: bool,
+    pub variable_pointers_storage_buffer: bool,
+    pub variable_pointers: bool,
+    pub protected_memory: bool,
+    pub sampler_ycbcr_conversion: bool,
+    pub shader_draw_parameters: bool,
+}
+
+impl From<vk::PhysicalDeviceVulkan11Features<'_>> for Vulkan11FeatureSummary {
+    fn from(features: vk::PhysicalDeviceVulkan11Features<'_>) -> Self {
+        Self {
+            storage_buffer16_bit_access: features.storage_buffer16_bit_access == vk::TRUE,
+            uniform_and_storage_buffer16_bit_access: features.uniform_and_storage_buffer16_bit_access == vk::TRUE,
+            storage_push_constant16: features.storage_push_constant16 == vk::TRUE,
+            storage_input_output16: features.storage_input_output16 == vk::TRUE,
+            multiview: features.multiview == vk::TRUE,
+            multiview_geometry_shader: features.multiview_geometry_shader == vk::TRUE,
+            multiview_tessellation_shader: features.multiview_tessellation_shader == vk::TRUE,
+            variable_pointers_storage_buffer: features.variable_pointers_storage_buffer == vk::TRUE,
+            variable_pointers: features.variable_pointers == vk::TRUE,
+            protected_memory: features.protected_memory == vk::TRUE,
+            sampler_ycbcr_conversion: features.sampler_ycbcr_conversion == vk::TRUE,
+            shader_draw_parameters: features.shader_draw_parameters == vk::TRUE,
+        }
+    }
+}
+
 /// Queue-family capabilities and support for presenting to this Win32 surface.
 #[derive(Clone, Debug)]
 pub struct QueueFamilyInfo {
@@ -68,6 +105,8 @@ pub struct PhysicalDeviceInfo<'instance> {
     pub features: DeviceFeatureSummary,
     /// Complete Vulkan 1.0 core feature snapshot returned by the driver.
     pub core_features: vk::PhysicalDeviceFeatures,
+    /// Present only when the physical device reports Vulkan 1.1 or newer.
+    pub vulkan_11_features: Option<Vulkan11FeatureSummary>,
     pub queue_families: Vec<QueueFamilyInfo>,
     pub surface_capabilities: vk::SurfaceCapabilitiesKHR,
     pub surface_formats: Vec<vk::SurfaceFormatKHR>,
@@ -159,9 +198,28 @@ impl<'instance> VulkanDeviceInventory<'instance> {
                 })
                 .collect();
 
-            // SAFETY: physical_device belongs to this instance.
-            let raw_features = unsafe {
-                raw_instance.get_physical_device_features(physical_device)
+            let device_api_version = ApiVersion::from_raw(properties.api_version);
+            let (raw_features, vulkan_11_features) = if device_api_version.supports_vulkan_1_1() {
+                let mut features_11 = vk::PhysicalDeviceVulkan11Features::default();
+                let mut features_2 = vk::PhysicalDeviceFeatures2::default()
+                    .push_next(&mut features_11);
+
+                // SAFETY: the Vulkan instance requested API 1.1, the device reports
+                // API 1.1+, and both feature structures are valid for this query chain.
+                unsafe {
+                    raw_instance.get_physical_device_features2(physical_device, &mut features_2)
+                };
+
+                (
+                    features_2.features,
+                    Some(Vulkan11FeatureSummary::from(features_11)),
+                )
+            } else {
+                // SAFETY: the Vulkan 1.0 feature query is valid for every enumerated device.
+                (
+                    unsafe { raw_instance.get_physical_device_features(physical_device) },
+                    None,
+                )
             };
 
             // SAFETY: physical_device belongs to this instance; queue-family
@@ -246,7 +304,7 @@ impl<'instance> VulkanDeviceInventory<'instance> {
                 vendor_id: properties.vendor_id,
                 device_id: properties.device_id,
                 device_type: device_type_name(properties.device_type),
-                api_version: ApiVersion::from_raw(properties.api_version),
+                api_version: device_api_version,
                 driver_version_raw: properties.driver_version,
                 supports_swapchain: extensions
                     .iter()
@@ -254,6 +312,7 @@ impl<'instance> VulkanDeviceInventory<'instance> {
                 extensions,
                 features: DeviceFeatureSummary::from(raw_features),
                 core_features: raw_features,
+                vulkan_11_features,
                 queue_families,
                 surface_capabilities,
                 surface_formats,
