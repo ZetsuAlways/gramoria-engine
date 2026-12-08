@@ -130,6 +130,7 @@ M3.1 is verified on the developer's Windows x64 machine. The diagnostic creates 
 - Added `VulkanDeviceInventory::query`, which enumerates physical devices from the live Vulkan instance and snapshots their reported properties.
 - Added device extension enumeration, including an explicit `VK_KHR_swapchain` availability flag.
 - Added a complete Vulkan 1.0 core feature snapshot and a concise feature summary for renderer-relevant capabilities. Querying support does not enable any feature.
+- Added conditional Vulkan 1.1 core feature querying through the Vulkan 1.1 feature structure only for devices reporting API 1.1 or newer.
 - Added queue-family inventory, including queue count, capability flags, timestamp bits, transfer granularity, and per-family presentation support for the actual Win32 surface.
 - Added surface capability, format, and present-mode queries for each enumerated device.
 - Added `vulkan_device_inventory` diagnostic example and documented its output and limitations.
