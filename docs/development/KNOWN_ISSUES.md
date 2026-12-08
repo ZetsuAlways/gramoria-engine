@@ -8,14 +8,12 @@ This file tracks unresolved technical questions and behaviors that have not yet 
 
 | ID | Item | Impact | Next action |
 |---|---|---|---|
-| KI-002 | Device-level `VK_KHR_swapchain` support is unverified. | A selected device may not support presentation. | Query device extensions in the Vulkan prototype. |
-| KI-003 | Win32 surface presentation support is unverified. | No queue may be able to present to a created surface on a selected adapter. | Create the surface and query queue-family presentation support. |
 | KI-004 | Swapchain creation and clear-frame presentation are unverified. | The M4 acceptance gate is not met. | Complete M3, then implement and test M4. |
 | KI-005 | Runtime behavior of the minimal Win32 probe is not separately recorded. | Compile/link success does not prove visible window behavior. | Confirm the probe window appears and closes normally, if this was not already observed. |
 | KI-006 | Initial window sizing uses system DPI rather than the eventual window monitor DPI. | Client-area dimensions may be inaccurate when the initial window is placed on a monitor with a different scale factor. | Verify on mixed-DPI monitors and revise creation/placement sizing before claiming DPI correctness. |
 | KI-007 | WM_QUIT is consumed by the first window polled on its thread. | A future multi-window application could notify only one window of thread shutdown. | Move thread-quit handling to an application/thread-level platform pump before multi-window support. |
-| KI-008 | End-to-end event, thread-affinity, and DPI behavior of the safe platform wrapper is not fully evidenced. | Individual lifecycle or input events may still be missing or incorrectly translated. | Run the documented Win32 smoke test and record the observed event sequence on Windows x64 GNU. |\n| KI-010 | M3.2 physical-device inventory implementation has not yet been built and run on the target Windows machine. | Ash API usage or actual device/surface queries may still expose compile-time or runtime issues. | Run the documented `vulkan_device_inventory` example and record its full output. |
-
+| KI-008 | End-to-end event, thread-affinity, and DPI behavior of the safe platform wrapper is not fully evidenced. | Individual lifecycle or input events may still be missing or incorrectly translated. | Run the documented Win32 smoke test and record the observed event sequence on Windows x64 GNU. |
+| KI-011 | M3.3 selection policy has not yet passed the current workspace verification suite. | API integration or policy tests may still reveal compile-time or lint issues. | Run formatting, workspace check, tests, and Clippy on the current M3.3 branch. |
 
 
 ## Resolved / observed
