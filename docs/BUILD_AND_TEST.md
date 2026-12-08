@@ -187,6 +187,7 @@ This creates a temporary Win32 window and Vulkan surface, then inventories every
 - Device name, type, vendor/device IDs, physical-device API version, and raw driver-version value.
 - Device extensions and `VK_KHR_swapchain` availability.
 - The complete Vulkan 1.0 core feature structure, plus a concise subset for quick inspection.
+- Vulkan 1.1 core features, queried through the Vulkan 1.1 feature chain only when the physical device reports API 1.1 or newer.
 - Queue-family count, queue flags, timestamp bits, transfer granularity, and per-family surface-present support.
 - Surface image-count and extent limits, transforms, usage flags, composite-alpha support, formats, and present modes.
 
