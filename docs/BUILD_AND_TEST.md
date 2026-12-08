@@ -195,6 +195,26 @@ The raw driver-version value is intentionally not decoded because its encoding i
 
 This is an inventory only. It does not create a logical device, enable any queried feature, select an adapter, create a swapchain, or present a frame. Record the complete output, especially whether each physical device supports `VK_KHR_swapchain`, a graphics queue, a present queue, and nonempty surface format/present-mode lists.
 
+### 6.5 Physical-device selection policy
+
+The `vulkan_device_inventory` example also prints the M3.3 selection report: eligibility, selected state, graphics/present queue-family indices, and rejection reasons for every adapter.
+
+Run automatic selection:
+
+```powershell
+cargo run -p engine --example vulkan_device_inventory
+```
+
+For an explicit zero-based physical-device inventory index (useful for adapter debugging), pass the index after Cargo's `--` separator:
+
+```powershell
+cargo run -p engine --example vulkan_device_inventory -- 0
+```
+
+Explicit selection never falls back to another adapter. If the requested index is missing or fails any mandatory requirement, the report says that no device was selected. The index is only meaningful for the current enumeration run.
+
+The policy requires Vulkan 1.1+, `VK_KHR_swapchain`, nonzero graphics and present queues, and nonempty surface format and present-mode lists. It prefers one queue family for graphics and presentation but accepts separate families. This remains a selection report only; it does not create a logical device or present a frame.
+
 ## 7. Evidence policy
 
 For every test, record:
