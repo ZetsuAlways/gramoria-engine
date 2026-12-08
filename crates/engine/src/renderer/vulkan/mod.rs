@@ -1,10 +1,19 @@
 //! Direct Vulkan integration built on top of `ash`.
 
 mod device_inventory;
+mod device_selection;
 mod instance;
 mod loader;
 mod surface;
 
+pub use device_selection::{
+    DeviceEvaluation,
+    DeviceRejectionReason,
+    DeviceSelectionMode,
+    DeviceSelectionReport,
+    QueueFamilySelection,
+    SelectedPhysicalDevice,
+};
 pub use device_inventory::{
     DeviceFeatureSummary,
     PhysicalDeviceInfo,
