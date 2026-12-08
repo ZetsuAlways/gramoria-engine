@@ -57,7 +57,7 @@ Validation and debug-utils are optional and checked independently. Missing optio
 ## 5. Ownership and unsafe boundary
 
 - `VulkanLoader` owns `ash::Entry`.
-- `VulkanInstance<'loader>` carries a borrow marker tied to its originating loader, preventing the loader from being dropped first.
+- `VulkanInstance<'loader>` stores an actual borrow of its originating loader, preventing the loader from being dropped first and providing the same live `ash::Entry` to child dispatch objects.
 - `VulkanInstance` owns the `ash::Instance`, optional debug-utils dispatch object, and optional debug messenger.
 - Its `Drop` implementation destroys the debug messenger first and the instance second. The loader remains alive until the instance owner is dropped.
 - Ash Vulkan calls are unsafe at the API boundary; each unsafe block must document why its loader entry point and arguments are valid.
