@@ -60,6 +60,11 @@ impl<'instance, 'window, 'loader> VulkanSurface<'instance, 'window, 'loader> {
     pub fn raw(&self) -> vk::SurfaceKHR {
         self.surface
     }
+
+    /// Returns the exact Vulkan instance that owns this surface.
+    pub(crate) fn instance(&self) -> &'instance VulkanInstance<'loader> {
+        self._instance
+    }
 }
 
 impl Drop for VulkanSurface<'_, '_, '_> {
