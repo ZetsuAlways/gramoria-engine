@@ -19,9 +19,9 @@ pub struct ApiVersion {
 impl ApiVersion {
     fn from_raw(raw: u32) -> Self {
         Self {
-            major: vk::version_major(raw),
-            minor: vk::version_minor(raw),
-            patch: vk::version_patch(raw),
+            major: vk::api_version_major(raw),
+            minor: vk::api_version_minor(raw),
+            patch: vk::api_version_patch(raw),
         }
     }
 
