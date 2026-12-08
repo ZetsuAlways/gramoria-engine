@@ -153,7 +153,7 @@ The M3.2 diagnostic run is recorded. The full workspace verification items remai
 - Required Vulkan 1.1+, `VK_KHR_swapchain`, nonzero graphics and present queues, and nonempty surface format and present-mode lists.
 - Prefers a single queue family that supports both graphics and presentation; accepts separate families otherwise.
 - Automatic ranking prefers a shared graphics/present family, then device type; enumeration order is the final stable tie-breaker. Vendor/model/driver identity is not a preference.
-- Added eight pure policy unit tests covering the Vulkan 1.1 baseline, swapchain requirement, graphics/present queue requirements, surface lists, combined/separate queues, and zero-count queues.
+- Added ten pure policy unit tests covering the Vulkan 1.1 baseline, swapchain requirement, graphics/present queue requirements, surface lists, combined/separate queues, zero-count queues, and deterministic ranking preferences.
 - Extended `vulkan_device_inventory` to print the selection report and accept an optional zero-based inventory index.
 - [ ] Run `cargo fmt --all -- --check` on Windows x64 GNU.
 - [ ] Run `cargo check --workspace` on Windows x64 GNU.
