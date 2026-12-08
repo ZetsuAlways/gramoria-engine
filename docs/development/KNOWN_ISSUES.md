@@ -14,7 +14,8 @@ This file tracks unresolved technical questions and behaviors that have not yet 
 | KI-005 | Runtime behavior of the minimal Win32 probe is not separately recorded. | Compile/link success does not prove visible window behavior. | Confirm the probe window appears and closes normally, if this was not already observed. |
 | KI-006 | Initial window sizing uses system DPI rather than the eventual window monitor DPI. | Client-area dimensions may be inaccurate when the initial window is placed on a monitor with a different scale factor. | Verify on mixed-DPI monitors and revise creation/placement sizing before claiming DPI correctness. |
 | KI-007 | WM_QUIT is consumed by the first window polled on its thread. | A future multi-window application could notify only one window of thread shutdown. | Move thread-quit handling to an application/thread-level platform pump before multi-window support. |
-| KI-008 | End-to-end event, thread-affinity, and DPI behavior of the safe platform wrapper is not fully evidenced. | Individual lifecycle or input events may still be missing or incorrectly translated. | Run the documented Win32 smoke test and record the observed event sequence on Windows x64 GNU. |\n| KI-009 | M3.1 Win32 Vulkan surface creation and teardown have not yet been verified on the target Windows machine. | The engine may still have a runtime surface-creation or lifetime issue. | Run `cargo run -p engine --example vulkan_surface_diagnostics` with validation enabled and record the output. |
+| KI-008 | End-to-end event, thread-affinity, and DPI behavior of the safe platform wrapper is not fully evidenced. | Individual lifecycle or input events may still be missing or incorrectly translated. | Run the documented Win32 smoke test and record the observed event sequence on Windows x64 GNU. |
+| KI-009 | M3.1 Win32 Vulkan surface creation and teardown have not yet been verified on the target Windows machine. | The engine may still have a runtime surface-creation or lifetime issue. | Run `cargo run -p engine --example vulkan_surface_diagnostics` with validation enabled and record the output. |
 
 
 ## Resolved / observed
@@ -29,7 +30,8 @@ This file tracks unresolved technical questions and behaviors that have not yet 
 - UCRT64 GCC and G++ executables were found.
 - G++ version `16.2.0` was reported.
 - The minimal Win32 C probe compiled and linked against `user32`.
-- Vulkan loader summary enumerated NVIDIA GeForce MX130 and Intel UHD Graphics 620.\n- M2.1 Vulkan loader discovery was built and run on Windows x64; `cargo clippy --workspace --all-targets -- -D warnings` passed, workspace tests passed (9 passed, 0 failed), and the diagnostics example reported Vulkan loader 1.4.363 with Win32 surface extensions, debug-utils, and Khronos validation available.
+- Vulkan loader summary enumerated NVIDIA GeForce MX130 and Intel UHD Graphics 620.
+- M2.1 Vulkan loader discovery was built and run on Windows x64; `cargo clippy --workspace --all-targets -- -D warnings` passed, workspace tests passed (9 passed, 0 failed), and the diagnostics example reported Vulkan loader 1.4.363 with Win32 surface extensions, debug-utils, and Khronos validation available.
 - The Vulkan summary listed `VK_KHR_surface`, `VK_KHR_win32_surface`, `VK_EXT_debug_utils`, and the Khronos validation layer.
 
 ## Issue policy
