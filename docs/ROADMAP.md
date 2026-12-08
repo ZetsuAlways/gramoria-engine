@@ -57,7 +57,7 @@ Acceptance criteria:
 
 ## M3 — Surface and physical-device selection
 
-**Status:** In progress. M3.1 Win32 surface ownership is implemented; target-machine runtime verification is pending.
+**Status:** In progress. M3.1 Win32 surface ownership and target-machine runtime verification are complete; M3.2 physical-device inventory is next.
 
 **Goal:** Connect the native window to Vulkan and select a device that can render and present.
 
@@ -69,7 +69,7 @@ Implementation slices:
 
 Acceptance criteria:
 
-- [ ] Win32 surface creation succeeds.
+- [x] Win32 surface creation succeeds (verified on Windows x64).
 - [ ] Physical devices and their API/driver versions are logged.
 - [ ] Required device extensions and features are queried.
 - [ ] Graphics and surface-presentation queue support is verified.
