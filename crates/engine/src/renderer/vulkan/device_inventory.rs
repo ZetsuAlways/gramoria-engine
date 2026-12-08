@@ -66,6 +66,8 @@ pub struct PhysicalDeviceInfo<'instance> {
     pub extensions: Vec<String>,
     pub supports_swapchain: bool,
     pub features: DeviceFeatureSummary,
+    /// Complete Vulkan 1.0 core feature snapshot returned by the driver.
+    pub core_features: vk::PhysicalDeviceFeatures,
     pub queue_families: Vec<QueueFamilyInfo>,
     pub surface_capabilities: vk::SurfaceCapabilitiesKHR,
     pub surface_formats: Vec<vk::SurfaceFormatKHR>,
@@ -248,9 +250,10 @@ impl<'instance> VulkanDeviceInventory<'instance> {
                 driver_version_raw: properties.driver_version,
                 supports_swapchain: extensions
                     .iter()
-                    .any(|extension| extension == ash::khr::swapchain::NAME),
+                    .any(|extension| extension.as_bytes() == ash::khr::swapchain::NAME.to_bytes()),
                 extensions,
                 features: DeviceFeatureSummary::from(raw_features),
+                core_features: raw_features,
                 queue_families,
                 surface_capabilities,
                 surface_formats,
