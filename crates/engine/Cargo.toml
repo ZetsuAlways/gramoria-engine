@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 ash = { version = "0.38.0", default-features = false, features = ["loaded", "debug"] }
+engine-platform = { path = "../engine-platform" }
