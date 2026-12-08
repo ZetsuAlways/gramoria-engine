@@ -96,7 +96,8 @@ For each device, the snapshot records:
 
 - Physical-device name, type, vendor ID, device ID, API version, and raw driver-version value.
 - Device extension list and whether `VK_KHR_swapchain` is advertised.
-- Vulkan 1.0 core features returned by `vkGetPhysicalDeviceFeatures`; the example prints the complete structure and a smaller set of commonly inspected renderer features.
+- Vulkan 1.0 core features, printed as a complete structure and a smaller set of commonly inspected renderer features.
+- Vulkan 1.1 core features, queried through `vkGetPhysicalDeviceFeatures2` with `PhysicalDeviceVulkan11Features` only when the physical device reports API 1.1 or newer. Devices below 1.1 report this feature set as unavailable.
 - Every queue family's queue count, queue flags, timestamp-valid bits, minimum image-transfer granularity, and result of `vkGetPhysicalDeviceSurfaceSupportKHR` for this exact surface.
 - Surface capabilities, supported formats, and present modes.
 
