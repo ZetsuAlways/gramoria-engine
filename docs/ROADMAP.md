@@ -49,7 +49,7 @@ Implementation slices:
 
 Acceptance criteria:
 
-- [ ] Loader version and instance extensions/layers are enumerated.
+- [x] Loader version and instance extensions/layers are enumerated (verified on Windows x64).
 - [ ] Required Win32 surface extensions are enabled.
 - [ ] Validation layer and debug utils are enabled when available in development.
 - [ ] Initialization failures produce useful diagnostics.
