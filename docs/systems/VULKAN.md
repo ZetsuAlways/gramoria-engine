@@ -90,7 +90,7 @@ The developer verified this path on Windows x64. `cargo fmt --all -- --check`, `
 
 ## 8. M3.2 — Physical-device and surface inventory
 
-`VulkanDeviceInventory::query(&VulkanInstance, &VulkanSurface)` enumerates the physical devices exposed by the live instance and creates a diagnostic snapshot for each one.
+`VulkanDeviceInventory::query(&VulkanSurface)` enumerates the physical devices exposed by the live instance and creates a diagnostic snapshot for each one.
 
 For each device, the snapshot records:
 
