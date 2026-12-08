@@ -1,7 +1,7 @@
 # Build and Test Guide
 
 **Status:** Initial environment record  
-**Last recorded:** 2026-12-07  
+**Last recorded:** 2026-12-08  
 **Initial target:** Windows x64 / GNU-UCRT64
 
 This guide separates environment facts reported during setup from commands recommended for future verification. A command is not considered passed until it has actually been run.
@@ -18,8 +18,8 @@ This guide separates environment facts reported during setup from commands recom
 | GCC target triple | `x86_64-w64-mingw32` |
 | CMake | `4.5.1` |
 | Git | `2.56.1.windows.1` |
-| Vulkan SDK / loader instance version | `1.4.363` |
-| Rust workspace check | `cargo check --workspace` reported successful |
+| Vulkan SDK / loader instance version | `1.4.363` (reported from setup summary) |
+| Rust workspace check | `cargo check --workspace` reported successful during setup |
 | Minimal Win32 C probe | Compiled and linked with `-luser32` |
 
 The active GNU Rust target and reported GCC target are both x64 GNU/Windows. Compiler paths and versions are environment observations, not a guarantee that Cargo build scripts automatically select the intended compiler.
@@ -60,9 +60,9 @@ Check resolved executable paths. Do not assume a command uses the intended compi
 From the repository root:
 
 ```powershell
+cargo fmt --all -- --check
 cargo check --workspace
 cargo test --workspace
-cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
@@ -130,6 +130,24 @@ Record:
 - Loader and driver warnings.
 
 The summary does not prove that a device supports `VK_KHR_swapchain`, that a queue can present to the engine's actual Win32 surface, or that swapchain creation and frame presentation succeed. Those require an engine prototype.
+
+### 6.1 Engine Vulkan loader diagnostics
+
+Run from the repository root on Windows x64:
+
+```powershell
+cargo run -p engine --example vulkan_diagnostics
+```
+
+The example prints the loader API version, Vulkan 1.1 baseline availability, the Win32 surface extension pair, debug-utils availability, validation-layer availability, and the complete global instance extension/layer lists.
+
+Record the exact output. A missing loader should produce an actionable Rust error. A missing optional validation layer or debug-utils extension should be reported as unavailable, not treated as a crash. This example does not create a Vulkan instance or prove physical-device/surface presentation support.
+
+The pure capability tests can run without a Vulkan loader:
+
+```powershell
+cargo test -p engine
+```
 
 ## 7. Evidence policy
 
