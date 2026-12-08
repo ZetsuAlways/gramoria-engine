@@ -162,6 +162,18 @@ cargo test -p engine
 ```
 
 
+### 6.3 Win32 Vulkan surface diagnostics
+
+Run on Windows x64:
+
+```powershell
+cargo run -p engine --example vulkan_surface_diagnostics
+```
+
+Expected successful output includes surface creation, surface destruction, and Vulkan instance/loader teardown messages. Run with the Khronos validation layer available and record any validation messages. Confirm the window is created and remains valid while the surface exists.
+
+This verifies only instance-to-window surface creation and teardown. It does not enumerate physical devices, query queue-family presentation support, create a logical device, or present a frame.
+
 ## 7. Evidence policy
 
 For every test, record:
@@ -174,14 +186,3 @@ For every test, record:
 
 Never mark a test as passed based only on planned code, an installed SDK, or expected behavior.
 
-### 6.3 Win32 Vulkan surface diagnostics
-
-Run on Windows x64:
-
-```powershell
-cargo run -p engine --example vulkan_surface_diagnostics
-```
-
-Expected successful output includes surface creation, surface destruction, and Vulkan instance/loader teardown messages. Run with the Khronos validation layer available and record any validation messages. Confirm the window is created and remains valid while the surface exists.
-
-This verifies only instance-to-window surface creation and teardown. It does not enumerate physical devices, query queue-family presentation support, create a logical device, or present a frame.
