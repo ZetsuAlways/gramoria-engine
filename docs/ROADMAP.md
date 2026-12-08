@@ -89,19 +89,31 @@ Acceptance criteria:
 
 ## M6 — Asset and scene foundation
 
+**Goal:** Establish reliable asset identity, loading, validation, and scene ownership.
+
 - [ ] Load one glTF 2.0/GLB model.
 - [ ] Load its referenced textures.
 - [ ] Define basic scene and resource ownership.
+- [ ] Define stable asset identifiers and explicit asset references.
+- [ ] Separate editable source assets from cooked/runtime assets.
+- [ ] Add deterministic validation with actionable errors for malformed assets and missing references.
+- [ ] Evaluate a game-definition data format only after authoring, schema, validation, and versioning needs are documented.
 - [ ] Add asset validation/conversion tooling only when requirements are clear.
 
 ## M7 — Gameplay foundation
 
 **Blocked until M4 is accepted.**
 
+**Goal:** Build reusable gameplay systems that consume game-owned data definitions.
+
 - [ ] Character movement.
 - [ ] Camera control.
 - [ ] Collision/physics integration.
 - [ ] Interaction foundation.
+- [ ] Establish game-side data schemas for an initial small set of definitions (for example item or enemy archetypes).
+- [ ] Validate schema versions, required fields, value ranges, identifiers, and references before runtime use.
+- [ ] Keep content values and tuning data out of engine-specific hard-coded branches.
+- [ ] Keep complex behavior in Rust systems behind clear interfaces; use data to configure and compose those systems.
 
 ## M8 — RPG vertical slice
 
