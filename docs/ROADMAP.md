@@ -50,10 +50,10 @@ Implementation slices:
 Acceptance criteria:
 
 - [x] Loader version and instance extensions/layers are enumerated (verified on Windows x64).
-- [ ] Required Win32 surface extensions are enabled.
-- [ ] Validation layer and debug utils are enabled when available in development.
+- [x] Required Win32 surface extensions are required and enabled during instance creation.
+- [x] Validation layer and debug utils are enabled when available in development.
 - [ ] Initialization failures produce useful diagnostics.
-- [ ] Instance and debug messenger lifetimes are explicit.
+- [x] Instance and debug messenger lifetimes are explicit and teardown was verified on Windows x64.
 
 ## M3 — Surface and physical-device selection
 
