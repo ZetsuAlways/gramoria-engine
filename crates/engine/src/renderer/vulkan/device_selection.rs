@@ -123,7 +123,7 @@ impl<'instance> VulkanDeviceInventory<'instance> {
                     let device = &self.devices()[evaluation.index];
                     (
                         automatic_score(
-                            device,
+                            device.device_type,
                             evaluation
                                 .queue_families
                                 .expect("eligible devices have queue families"),
@@ -253,11 +253,8 @@ fn evaluate_candidate(
     (queue_families, rejection_reasons)
 }
 
-fn automatic_score(
-    device: &PhysicalDeviceInfo<'_>,
-    queues: QueueFamilySelection,
-) -> (bool, u8) {
-    let device_type_rank = match device.device_type {
+fn automatic_score(device_type: &str, queues: QueueFamilySelection) -> (bool, u8) {
+    let device_type_rank = match device_type {
         "Discrete GPU" => 4,
         "Integrated GPU" => 3,
         "Virtual GPU" => 2,
@@ -422,6 +419,37 @@ mod tests {
                 present: 2,
             })
         );
+    }
+
+    #[test]
+    fn combined_queue_preference_outweighs_device_type() {
+        let combined_integrated = automatic_score(
+            "Integrated GPU",
+            QueueFamilySelection {
+                graphics: 0,
+                present: 0,
+            },
+        );
+        let split_discrete = automatic_score(
+            "Discrete GPU",
+            QueueFamilySelection {
+                graphics: 0,
+                present: 1,
+            },
+        );
+
+        assert!(combined_integrated > split_discrete);
+    }
+
+    #[test]
+    fn device_type_is_only_a_tie_breaker_for_equal_queue_layouts() {
+        let queues = QueueFamilySelection {
+            graphics: 0,
+            present: 0,
+        };
+
+        assert!(automatic_score("Discrete GPU", queues) > automatic_score("Integrated GPU", queues));
+        assert_eq!(automatic_score("Other", queues), (true, 0));
     }
 
     #[test]
