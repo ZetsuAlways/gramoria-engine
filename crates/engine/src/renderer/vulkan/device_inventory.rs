@@ -117,10 +117,10 @@ pub struct VulkanDeviceInventory<'instance> {
 
 impl<'instance> VulkanDeviceInventory<'instance> {
     /// Enumerates devices and queries their support for the supplied surface.
-    pub fn query(
-        instance: &'instance VulkanInstance<'_>,
-        surface: &VulkanSurface<'_, '_, '_>,
-    ) -> Result<Self, VulkanError> {
+    pub fn query(surface: &VulkanSurface<'_, '_, '_>) -> Result<Self, VulkanError> {
+        // Obtain the owner from the surface itself so a caller cannot pair a
+        // surface with a different Vulkan instance.
+        let instance = surface.instance();
         let raw_instance = instance.raw();
         let surface_loader = ash::khr::surface::Instance::new(instance.entry(), raw_instance);
 
