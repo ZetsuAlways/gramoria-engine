@@ -1,6 +1,6 @@
 # Platform Backend
 
-**Status:** ABI v1 is implemented and tested at the FFI/layout level. The native Win32 backend has passed the developer-reported Windows x64 GNU Cargo check and FFI test build. The safe Rust wrapper has now been added to the workspace, but its compilation and runtime behavior are not yet verified.
+**Status:** ABI v1 is implemented and tested at the FFI/layout level. The safe Rust wrapper is part of the workspace, and the developer reported successful workspace checks and tests before the latest M1.3 lifecycle-guard change. End-to-end event delivery, thread-affinity, and DPI behavior still require recorded verification.
 
 ## 1. Purpose
 
@@ -80,7 +80,7 @@ Requested width and height describe the client area in physical pixels. The back
 
 ### Event polling
 
-`platform_window_poll_event` is non-blocking and returns at most one translated event per call. It first checks the thread's `WM_QUIT` message, then drains any pending lifecycle event, then processes posted messages for the window.
+`platform_window_poll_event` is non-blocking and returns at most one translated event per call. It first checks the thread's `WM_QUIT` message, then returns one pending lifecycle event if available, then processes posted messages for the window.
 
 Win32 sends some lifecycle messages synchronously while the message pump is running. The window procedure stores resize and focus notifications in a bounded pending-event array with a capacity of 32. Consecutive pending resize notifications are coalesced so only the newest client size remains. If the queue is full, the backend drops an older resize notification first; if none exists, it drops the oldest pending event. The dropped-event counter is currently internal and is not exposed through ABI v1.
 
@@ -118,7 +118,7 @@ Keyboard codes are Win32 virtual-key values. Mouse button codes are left=1, righ
 
 ## 5. Rust integration
 
-The workspace contains `engine-platform-sys` for raw FFI declarations/native C compilation and `engine-platform` for the safe Rust interface. The safe wrapper owns the opaque handle, exposes typed window events and errors, and is intentionally neither `Send` nor `Sync`. Native handles are exposed through a borrowed wrapper for the Vulkan Win32 surface path. Wrapper compilation and runtime behavior still require verification.
+The workspace contains `engine-platform-sys` for raw FFI declarations/native C compilation and `engine-platform` for the safe Rust interface. The safe wrapper owns the opaque handle, exposes typed window events and errors, and is intentionally neither `Send` nor `Sync`. Native handles are exposed through a borrowed wrapper for the Vulkan Win32 surface path. The developer reported successful workspace compilation and tests before the M1.3 lifecycle-guard change; the new destroyed-window regression test and full runtime behavior still require verification.
 
 The safe layer owns the opaque handle, exposes Rust error/event types, and prevents cross-thread movement. Gameplay and renderer code must not call Win32 functions directly.
 
