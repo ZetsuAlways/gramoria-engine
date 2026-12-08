@@ -83,6 +83,31 @@ suballocation only when profiling demonstrates a need.
 Standalone C++ tools communicate through files or explicitly designed
 interfaces; they are not called as part of each rendered frame.
 
+### ADR-011 --- Modular engine and data-driven game content
+
+**Status:** Accepted
+
+Keep the engine as a modular monolith with cohesive modules and
+explicit interfaces. Do not create additional crates, processes, or
+plugin systems without a concrete ownership, testing, build, or
+deployment justification.
+
+Keep engine capabilities independent of RPG-specific game rules and
+schemas. The game layer may depend on engine APIs, but the engine must
+not depend on game content or semantics.
+
+Represent RPG content and tunable rules as versioned, validated data
+where practical. Reusable runtime behavior remains implemented in Rust;
+game-specific definitions and schemas remain in the game layer. Separate
+editable source data from cooked/runtime data and use stable identifiers
+and explicit references.
+
+The initial game-definition data format is intentionally undecided.
+Evaluate formats only after authoring, validation, versioning,
+migration, and runtime requirements are understood. Data-driven design
+does not require every behavior to be configuration; complex behavior
+may remain code behind clear interfaces.
+
 ## Decision change process
 
 1.  State the problem and constraints.
