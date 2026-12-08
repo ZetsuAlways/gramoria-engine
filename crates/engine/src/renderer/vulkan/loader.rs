@@ -41,6 +41,11 @@ impl fmt::Display for ApiVersion {
 #[derive(Debug)]
 pub enum VulkanError {
     LoaderUnavailable(String),
+    UnsupportedApiVersion {
+        required: ApiVersion,
+        available: ApiVersion,
+    },
+    MissingRequiredExtension(&'static str),
     VulkanCall {
         operation: &'static str,
         result: vk::Result,
@@ -52,6 +57,13 @@ impl fmt::Display for VulkanError {
         match self {
             Self::LoaderUnavailable(message) => {
                 write!(formatter, "Vulkan loader could not be loaded: {message}")
+            }
+            Self::UnsupportedApiVersion { required, available } => write!(
+                formatter,
+                "Vulkan loader API {available} is below the required baseline {required}"
+            ),
+            Self::MissingRequiredExtension(name) => {
+                write!(formatter, "Required Vulkan instance extension is unavailable: {name}")
             }
             Self::VulkanCall { operation, result } => {
                 write!(formatter, "{operation} failed: {result:?}")
