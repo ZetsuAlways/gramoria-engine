@@ -97,7 +97,11 @@ The M2.1 diagnostics path creates no Vulkan instance, debug messenger, surface, 
 - Requests Vulkan 1.1, requires the two Win32 surface instance extensions, and conditionally enables the Khronos validation layer and debug-utils.
 - Added a debug callback and explicit teardown order: debug messenger, instance, then loader.
 - Added the `vulkan_instance_diagnostics` example and documented its verification procedure.
-- [ ] Run `cargo fmt --all -- --check`, `cargo check --workspace`, `cargo test --workspace`, and `cargo clippy --workspace --all-targets -- -D warnings` against this M2.2 revision; results have not yet been provided for this revision.
+- [x] Developer ran `cargo fmt --all -- --check` on Windows x64 GNU after applying `cargo fmt --all`; formatting check passed.
+- [x] Developer ran `git diff --check`; no whitespace errors were reported.
+- [x] Developer ran `cargo check --workspace`; completed successfully.
+- [x] Developer ran `cargo test --workspace`: 9 passed, 0 failed across engine, platform, and platform-sys crates.
+- [x] Developer ran `cargo clippy --workspace --all-targets -- -D warnings`; completed successfully.
 - [x] Developer ran `cargo run -p engine --example vulkan_instance_diagnostics` on Windows x64; output confirmed successful instance creation and destruction.
 - [x] The supplied diagnostic output reported validation layer and debug-utils as enabled; no validation messages appeared in the captured output.
 
