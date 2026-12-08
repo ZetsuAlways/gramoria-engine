@@ -5,7 +5,13 @@ mod instance;
 mod loader;
 mod surface;
 
-pub use device_inventory::{\n    DeviceFeatureSummary, PhysicalDeviceInfo, QueueFamilyInfo, Vulkan11FeatureSummary,\n    VulkanDeviceInventory,\n};
+pub use device_inventory::{
+    DeviceFeatureSummary,
+    PhysicalDeviceInfo,
+    QueueFamilyInfo,
+    Vulkan11FeatureSummary,
+    VulkanDeviceInventory,
+};
 pub use instance::VulkanInstance;
 pub use loader::{ApiVersion, VulkanCapabilities, VulkanError, VulkanLoader};
 pub use surface::VulkanSurface;
