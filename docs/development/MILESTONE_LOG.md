@@ -85,7 +85,9 @@ M1 is not accepted until its full roadmap acceptance criteria have been verified
 - Added pure tests for Vulkan 1.1 baseline comparison and extension/layer availability logic.
 - Added the `vulkan_diagnostics` example and documented its scope and command.
 - [ ] Run `cargo fmt --all -- --check` on Windows x64 GNU.
-- [ ] Run `cargo check --workspace` independently against the M2.1 revision.\n- [x] Developer ran `cargo test --workspace`: 9 passed, 0 failed across engine, platform, and platform-sys crates.\n- [x] Developer ran `cargo clippy --workspace --all-targets -- -D warnings`: completed successfully.
+- [ ] Run `cargo check --workspace` independently against the M2.1 revision.
+- [x] Developer ran `cargo test --workspace`: 9 passed, 0 failed across engine, platform, and platform-sys crates.
+- [x] Developer ran `cargo clippy --workspace --all-targets -- -D warnings`: completed successfully.
 - [x] Developer ran `cargo run -p engine --example vulkan_diagnostics`: loader API 1.4.363; `VK_KHR_surface`, `VK_KHR_win32_surface`, `VK_EXT_debug_utils`, and `VK_LAYER_KHRONOS_validation` reported available.
 - [ ] Compare the engine's global loader report with a fresh `vulkaninfo --summary` capture; this is a cross-check, not proof of physical-device presentation support.
 
