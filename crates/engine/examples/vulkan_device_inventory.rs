@@ -27,6 +27,41 @@ fn main() -> Result<(), Box<dyn Error>> {
         print_device(index, device);
     }
 
+    let selection = match std::env::args().nth(1) {
+        Some(index) => {
+            let index = index.parse::<usize>()?;
+            inventory.select_device_by_index(index)
+        }
+        None => inventory.select_device(),
+    };
+
+    println!();
+    println!("Device selection report");
+    println!("=======================");
+    println!("Selection mode: {:?}", selection.mode);
+    for evaluation in &selection.evaluations {
+        println!(
+            "  Device #{}: eligible={}, selected={}, queues={:?}, rejections={:?}",
+            evaluation.index,
+            evaluation.eligible,
+            evaluation.selected,
+            evaluation.queue_families,
+            evaluation.rejection_reasons,
+        );
+    }
+
+    match &selection.selected {
+        Some(selected) => println!(
+            "Selected device #{}: {} (graphics queue {}, present queue {})",
+            selected.index,
+            selected.device.name,
+            selected.queue_families.graphics,
+            selected.queue_families.present,
+        ),
+        None => println!("No device selected."),
+    }
+
+    drop(selection);
     drop(inventory);
     drop(surface);
     drop(window);
