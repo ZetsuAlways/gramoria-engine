@@ -5,7 +5,7 @@ use std::marker::PhantomData;
 
 use ash::vk;
 
-use super::{ApiVersion, VulkanError, VulkanInstance, VulkanSurface};
+use super::{ApiVersion, VulkanError, VulkanSurface};
 
 /// Snapshot of Vulkan 1.0 core features relevant to the initial renderer.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
