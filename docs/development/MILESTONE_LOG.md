@@ -76,6 +76,21 @@ M1 is not accepted until its full roadmap acceptance criteria have been verified
 - [x] Kept the game-definition data format undecided; no serialization dependency or custom format has been selected.
 - [ ] These are architecture requirements for later asset/gameplay milestones, not evidence that a data pipeline or gameplay system has been implemented.
 
+## M2 — Vulkan instance and diagnostics
+
+### M2.1 — Loader discovery (implementation; verification pending)
+
+- Added `ash 0.38` to the existing `engine` crate with runtime loader support; no new engine crate or Vulkan link-library dependency was introduced.
+- Added a loader owner and immutable capability snapshot for loader API version, global instance extensions, and layers.
+- Added pure tests for Vulkan 1.1 baseline comparison and extension/layer availability logic.
+- Added the `vulkan_diagnostics` example and documented its scope and command.
+- [ ] Run `cargo fmt --all -- --check` on Windows x64 GNU.
+- [ ] Run `cargo check --workspace` and `cargo test --workspace`.
+- [ ] Run `cargo run -p engine --example vulkan_diagnostics` and record actual loader output.
+- [ ] Confirm the reported version/extensions/layers match the local `vulkaninfo --summary` environment, accounting for the difference between global loader data and physical-device data.
+
+No Vulkan instance, debug messenger, surface, physical device, or swapchain is created in M2.1.
+
 ## M2 and later
 
-No implementation or test evidence is recorded for M2 or later milestones. Use [Roadmap](../ROADMAP.md) for their acceptance criteria. Do not mark future milestones complete until tested.
+Use [Roadmap](../ROADMAP.md) for future acceptance criteria. Do not mark future milestones complete until tested.
