@@ -78,7 +78,7 @@ M1 is not accepted until its full roadmap acceptance criteria have been verified
 
 ## M2 — Vulkan instance and diagnostics
 
-### M2.1 — Loader discovery (implementation; verification pending)
+### M2.1 — Loader discovery (verified on Windows x64)
 
 - Added `ash 0.38` to the existing `engine` crate with runtime loader support; no new engine crate or Vulkan link-library dependency was introduced.
 - Added a loader owner and immutable capability snapshot for loader API version, global instance extensions, and layers.
@@ -86,10 +86,22 @@ M1 is not accepted until its full roadmap acceptance criteria have been verified
 - Added the `vulkan_diagnostics` example and documented its scope and command.
 - [ ] Run `cargo fmt --all -- --check` on Windows x64 GNU.
 - [ ] Run `cargo check --workspace` and `cargo test --workspace`.
-- [ ] Run `cargo run -p engine --example vulkan_diagnostics` and record actual loader output.
-- [ ] Confirm the reported version/extensions/layers match the local `vulkaninfo --summary` environment, accounting for the difference between global loader data and physical-device data.
+- [x] Developer ran `cargo run -p engine --example vulkan_diagnostics`: loader API 1.4.363; `VK_KHR_surface`, `VK_KHR_win32_surface`, `VK_EXT_debug_utils`, and `VK_LAYER_KHRONOS_validation` reported available.
+- [ ] Compare the engine's global loader report with a fresh `vulkaninfo --summary` capture; this is a cross-check, not proof of physical-device presentation support.
 
-No Vulkan instance, debug messenger, surface, physical device, or swapchain is created in M2.1.
+The M2.1 diagnostics path creates no Vulkan instance, debug messenger, surface, physical device, or swapchain.
+
+### M2.2 — Instance and diagnostics (implementation; verification pending)
+
+- Added `VulkanInstance<'loader>`, which ties its lifetime to `VulkanLoader` and owns the ash instance.
+- Requests Vulkan 1.1, requires the two Win32 surface instance extensions, and conditionally enables the Khronos validation layer and debug-utils.
+- Added a debug callback and explicit teardown order: debug messenger, instance, then loader.
+- Added the `vulkan_instance_diagnostics` example and documented its verification procedure.
+- [ ] Run `cargo fmt --all -- --check`, `cargo check --workspace`, `cargo test --workspace`, and `cargo clippy --workspace --all-targets -- -D warnings` against this M2.2 revision.
+- [ ] Run `cargo run -p engine --example vulkan_instance_diagnostics` on Windows x64 and confirm instance creation and teardown.
+- [ ] Confirm that validation output contains no unresolved Vulkan errors during instance creation and destruction.
+
+M2.2 does not create a surface or query physical devices; those belong to M3.
 
 ## M2 and later
 
