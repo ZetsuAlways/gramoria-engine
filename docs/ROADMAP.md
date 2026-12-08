@@ -42,13 +42,18 @@ Acceptance criteria:
 
 **Goal:** Initialize Vulkan through `ash`.
 
+Implementation slices:
+
+- **M2.1 — Loader discovery:** load the system Vulkan loader, enumerate its API version, global instance extensions, and layers, and report availability without creating an instance.
+- **M2.2 — Instance and diagnostics:** create the Vulkan instance, enable required platform extensions, conditionally enable validation/debug-utils, and establish explicit destruction order.
+
 Acceptance criteria:
 
-- [ ] Loader version and instance extensions/layers are enumerated.
-- [ ] Required Win32 surface extensions are enabled.
-- [ ] Validation layer and debug utils are enabled when available in development.
+- [x] Loader version and instance extensions/layers are enumerated (verified on Windows x64).
+- [x] Required Win32 surface extensions are required and enabled during instance creation.
+- [x] Validation layer and debug utils are enabled when available in development.
 - [ ] Initialization failures produce useful diagnostics.
-- [ ] Instance and debug messenger lifetimes are explicit.
+- [x] Instance and debug messenger lifetimes are explicit and teardown was verified on Windows x64.
 
 ## M3 — Surface and physical-device selection
 
@@ -89,19 +94,31 @@ Acceptance criteria:
 
 ## M6 — Asset and scene foundation
 
+**Goal:** Establish reliable asset identity, loading, validation, and scene ownership.
+
 - [ ] Load one glTF 2.0/GLB model.
 - [ ] Load its referenced textures.
 - [ ] Define basic scene and resource ownership.
+- [ ] Define stable asset identifiers and explicit asset references.
+- [ ] Separate editable source assets from cooked/runtime assets.
+- [ ] Add deterministic validation with actionable errors for malformed assets and missing references.
+- [ ] Evaluate a game-definition data format only after authoring, schema, validation, and versioning needs are documented.
 - [ ] Add asset validation/conversion tooling only when requirements are clear.
 
 ## M7 — Gameplay foundation
 
 **Blocked until M4 is accepted.**
 
+**Goal:** Build reusable gameplay systems that consume game-owned data definitions.
+
 - [ ] Character movement.
 - [ ] Camera control.
 - [ ] Collision/physics integration.
 - [ ] Interaction foundation.
+- [ ] Establish game-side data schemas for an initial small set of definitions (for example item or enemy archetypes).
+- [ ] Validate schema versions, required fields, value ranges, identifiers, and references before runtime use.
+- [ ] Keep content values and tuning data out of engine-specific hard-coded branches.
+- [ ] Keep complex behavior in Rust systems behind clear interfaces; use data to configure and compose those systems.
 
 ## M8 — RPG vertical slice
 

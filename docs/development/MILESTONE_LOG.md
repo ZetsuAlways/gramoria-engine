@@ -21,7 +21,7 @@ This log records verified progress. Planned work belongs in [Roadmap](../ROADMAP
 
 ### Remaining
 
-- [ ] Verify the Cargo `cc` build script uses the intended UCRT64 compiler when the native build script is introduced.
+- [x] Verbose Cargo build output showed `cc` invoking `gcc.exe` for the Windows x64 GNU target; the developer confirmed the UCRT64 toolchain directory is on `PATH`.
 - [ ] Verify device-level swapchain support and Win32 surface presentation.
 - [ ] Confirm runtime behavior of the minimal Win32 probe if not already visually confirmed.
 
@@ -29,6 +29,84 @@ This log records verified progress. Planned work belongs in [Roadmap](../ROADMAP
 
 M0 remains in progress until the remaining environment and hardware checks are completed or explicitly deferred with a recorded reason.
 
-## M1 and later
+## M1 — Native Win32 platform
 
-No implementation evidence is recorded for M1 or later milestones. Use [Roadmap](../ROADMAP.md) for acceptance criteria. Do not mark future milestones complete until tested.
+**Status:** In progress on `work/m1.1-platform-ffi-foundation`. M1.1 FFI/build foundation and M1.2 native compilation/link path are verified; visible window and event runtime behavior remain unverified.
+
+### M1.1 — FFI and native build foundation
+
+- ABI v1 declarations added to `crates/engine-platform-sys/src/lib.rs`.
+- Matching C declarations and compile-time structure-size assertions added under `native/platform/win32/`.
+- The low-level sys crate is registered in the Cargo workspace and uses the `cc` build dependency.
+- [x] `cargo check -p engine-platform-sys` succeeded on Windows x64 GNU after a clean rebuild.
+- [x] Verbose build output confirmed the C translation unit was compiled and archived by the `cc` build script.
+- [x] `cargo test -p engine-platform-sys`: 2 passed, 0 failed (ABI version and C/Rust structure layout).
+- [x] The committed `Cargo.lock` includes both platform crates and the resolved `cc` build dependency graph.
+
+### M1.2 — Win32 window implementation
+
+- Win32 window creation/destruction, UTF-8 title conversion, message pumping, and event translation have been added to `native/platform/win32/platform_win32.c`.
+- The ABI header and Rust FFI declarations now share input event, modifier, mouse-button, and repeat-flag constants.
+- The build script now links `user32`.
+- [x] Developer ran `cargo check -p engine-platform-sys -vv`; Cargo finished successfully for Windows x64 GNU and emitted the `user32` and static backend link directives.
+- [x] Developer ran `cargo test -p engine-platform-sys`: 2 passed, 0 failed. The test executable linked successfully; tests cover ABI version and shared-structure layout, not interactive window behavior.
+- [ ] Verify visible window creation, close request, resize, focus, keyboard, mouse, minimize/restore, and destruction.
+- [ ] Verify Per-Monitor V2 behavior on the supported Windows version and multi-monitor DPI transitions.
+
+### M1.3 — Safe wrapper lifecycle hardening
+
+- The safe wrapper now checks its owned handle before polling, querying close state, or borrowing native handles.
+- Calling those methods after explicit destruction returns a typed platform error instead of panicking.
+- A deterministic regression test covers the destroyed-window state.
+- [ ] Run the new regression test on Windows x64 GNU.
+- [ ] Run the complete workspace format, check, and test commands after pulling this change.
+
+### Remaining M1 work
+
+- [x] Add the safe Rust `engine-platform` wrapper, with typed events/errors, thread-affine ownership, borrowed native handles, and explicit destruction.
+- [ ] Verify event delivery, thread affinity, resize/minimize/restore, and shutdown behavior end-to-end.
+- [ ] Verify Per-Monitor V2 behavior on the supported Windows version and multi-monitor DPI transitions.
+
+M1 is not accepted until its full roadmap acceptance criteria have been verified on Windows.
+
+## Architecture direction update — 2026-12-08
+
+- [x] Recorded modular-monolith principles and explicit engine/game dependency direction.
+- [x] Recorded data-driven RPG content direction, including validated definitions, stable identifiers, explicit references, and source/cooked separation.
+- [x] Kept the game-definition data format undecided; no serialization dependency or custom format has been selected.
+- [ ] These are architecture requirements for later asset/gameplay milestones, not evidence that a data pipeline or gameplay system has been implemented.
+
+## M2 — Vulkan instance and diagnostics
+
+### M2.1 — Loader discovery (verified on Windows x64)
+
+- Added `ash 0.38` to the existing `engine` crate with runtime loader support; no new engine crate or Vulkan link-library dependency was introduced.
+- Added a loader owner and immutable capability snapshot for loader API version, global instance extensions, and layers.
+- Added pure tests for Vulkan 1.1 baseline comparison and extension/layer availability logic.
+- Added the `vulkan_diagnostics` example and documented its scope and command.
+- [ ] Run `cargo fmt --all -- --check` on Windows x64 GNU.
+- [ ] Run `cargo check --workspace` independently against the M2.1 revision.\n- [x] Developer ran `cargo test --workspace`: 9 passed, 0 failed across engine, platform, and platform-sys crates.\n- [x] Developer ran `cargo clippy --workspace --all-targets -- -D warnings`: completed successfully.
+- [x] Developer ran `cargo run -p engine --example vulkan_diagnostics`: loader API 1.4.363; `VK_KHR_surface`, `VK_KHR_win32_surface`, `VK_EXT_debug_utils`, and `VK_LAYER_KHRONOS_validation` reported available.
+- [ ] Compare the engine's global loader report with a fresh `vulkaninfo --summary` capture; this is a cross-check, not proof of physical-device presentation support.
+
+The M2.1 diagnostics path creates no Vulkan instance, debug messenger, surface, physical device, or swapchain.
+
+### M2.2 — Instance and diagnostics (instance lifecycle verified on Windows x64)
+
+- Added `VulkanInstance<'loader>`, which ties its lifetime to `VulkanLoader` and owns the ash instance.
+- Requests Vulkan 1.1, requires the two Win32 surface instance extensions, and conditionally enables the Khronos validation layer and debug-utils.
+- Added a debug callback and explicit teardown order: debug messenger, instance, then loader.
+- Added the `vulkan_instance_diagnostics` example and documented its verification procedure.
+- [x] Developer ran `cargo fmt --all -- --check` on Windows x64 GNU after applying `cargo fmt --all`; formatting check passed.
+- [x] Developer ran `git diff --check`; no whitespace errors were reported.
+- [x] Developer ran `cargo check --workspace`; completed successfully.
+- [x] Developer ran `cargo test --workspace`: 9 passed, 0 failed across engine, platform, and platform-sys crates.
+- [x] Developer ran `cargo clippy --workspace --all-targets -- -D warnings`; completed successfully.
+- [x] Developer ran `cargo run -p engine --example vulkan_instance_diagnostics` on Windows x64; output confirmed successful instance creation and destruction.
+- [x] The supplied diagnostic output reported validation layer and debug-utils as enabled; no validation messages appeared in the captured output.
+
+M2.2 does not create a surface or query physical devices; those belong to M3.
+
+## M2 and later
+
+Use [Roadmap](../ROADMAP.md) for future acceptance criteria. Do not mark future milestones complete until tested.

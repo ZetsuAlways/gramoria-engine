@@ -1,7 +1,7 @@
 # Build and Test Guide
 
 **Status:** Initial environment record  
-**Last recorded:** 2026-12-07  
+**Last recorded:** 2026-12-08  
 **Initial target:** Windows x64 / GNU-UCRT64
 
 This guide separates environment facts reported during setup from commands recommended for future verification. A command is not considered passed until it has actually been run.
@@ -18,8 +18,8 @@ This guide separates environment facts reported during setup from commands recom
 | GCC target triple | `x86_64-w64-mingw32` |
 | CMake | `4.5.1` |
 | Git | `2.56.1.windows.1` |
-| Vulkan SDK / loader instance version | `1.4.363` |
-| Rust workspace check | `cargo check --workspace` reported successful |
+| Vulkan SDK / loader instance version | `1.4.363` (reported from setup summary) |
+| Rust workspace check | `cargo check --workspace` reported successful during setup |
 | Minimal Win32 C probe | Compiled and linked with `-luser32` |
 
 The active GNU Rust target and reported GCC target are both x64 GNU/Windows. Compiler paths and versions are environment observations, not a guarantee that Cargo build scripts automatically select the intended compiler.
@@ -60,22 +60,45 @@ Check resolved executable paths. Do not assume a command uses the intended compi
 From the repository root:
 
 ```powershell
+cargo fmt --all -- --check
 cargo check --workspace
 cargo test --workspace
-cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 The initial `cargo check --workspace` was reported successful during bootstrap. The remaining commands are recommended checks and must not be marked as passed until executed against the current checkout.
 
+### 3.1 Win32 platform smoke test
+
+Run the native window example on the Windows x64 development target:
+
+```powershell
+cargo run -p engine-platform --example window_smoke
+```
+
+With the window open, verify and observe the printed events for:
+
+1. Resize the window several times; `Resized` should report client-area dimensions.
+2. Minimize and restore the window; zero-sized dimensions may occur while minimized, followed by the restored client size.
+3. Switch away with Alt+Tab and return; expect `FocusChanged { focused: false }` and then `true`.
+4. Press and release several keys; expect `KeyDown` and `KeyUp`, with repeat indicated on repeated key-down events.
+5. Move the mouse, click buttons, and use the vertical/horizontal wheel; expect the corresponding mouse events.
+6. Close the window; expect `CloseRequested`, followed by the example's successful destruction messages.
+
+This is a manual integration smoke test, not an automated proof of every input edge case. Record the exact environment, observed events, and any missing behavior in the milestone log. It does not validate Vulkan surface creation or presentation.
+
 ## 4. Native C compilation
 
-The planned platform sys crate will compile native C through a Cargo build script using the `cc` crate. When that build script is introduced:
+The `engine-platform-sys` crate currently compiles `native/platform/win32/platform_win32.c` through `crates/engine-platform-sys/build.rs` using the `cc` crate. The build script rejects targets other than Windows x86_64 and links `user32`.
 
-1. Run Cargo with verbose output.
-2. Confirm that the selected compiler is the intended UCRT64 GCC.
-3. Confirm target architecture and required Windows system libraries.
-4. Record the exact command/output and result.
+To verify compiler selection after a clean rebuild, run:
+
+```powershell
+cargo clean -p engine-platform-sys
+cargo check -p engine-platform-sys -vv
+```
+
+Inspect the verbose output and confirm that Cargo invokes the intended MSYS2 UCRT64 GCC for `x86_64-pc-windows-gnu`. Record the exact compiler path and result. The standalone C probe below validates basic compiler/linker availability only; it does not replace this crate-level check.
 
 A standalone Win32 compiler probe may use:
 
@@ -107,6 +130,36 @@ Record:
 - Loader and driver warnings.
 
 The summary does not prove that a device supports `VK_KHR_swapchain`, that a queue can present to the engine's actual Win32 surface, or that swapchain creation and frame presentation succeed. Those require an engine prototype.
+
+### 6.1 Engine Vulkan loader diagnostics
+
+Run from the repository root on Windows x64:
+
+```powershell
+cargo run -p engine --example vulkan_diagnostics
+```
+
+The example prints the loader API version, Vulkan 1.1 baseline availability, the Win32 surface extension pair, debug-utils availability, validation-layer availability, and the complete global instance extension/layer lists.
+
+Record the exact output. A missing loader should produce an actionable Rust error. A missing optional validation layer or debug-utils extension should be reported as unavailable, not treated as a crash. This example does not create a Vulkan instance or prove physical-device/surface presentation support.
+
+### 6.2 Engine Vulkan instance diagnostics
+
+Run from the repository root on Windows x64:
+
+```powershell
+cargo run -p engine --example vulkan_instance_diagnostics
+```
+
+This example creates and then explicitly drops a Vulkan 1.1 instance. It reports whether the Khronos validation layer and debug-utils messenger were enabled. Required Win32 surface extensions are mandatory for this initial backend; missing support or an instance-creation failure is returned as an actionable error.
+
+The debug messenger is created after the instance and therefore does not capture messages emitted during `vkCreateInstance`. This example does not create a Win32 surface or select a physical device.
+
+The pure capability tests can run without a Vulkan loader:
+
+```powershell
+cargo test -p engine
+```
 
 ## 7. Evidence policy
 

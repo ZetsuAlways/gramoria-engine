@@ -1,6 +1,8 @@
 # Coding Standards
 
-**Status:** Initial conventions
+**Status:** Language-specific implementation guidance
+
+Repository-wide mandatory rules, naming conventions, directory layout, formatting defaults, testing policy, and Git workflow are defined in the root [RULES.md](../RULES.md). This document provides additional language-specific guidance and should be read together with those rules.
 
 ## 1. General
 

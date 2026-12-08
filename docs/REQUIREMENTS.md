@@ -21,7 +21,18 @@ Requirement priorities:
 | REQ-ARCH-005 | Engine code, game code, tools, native code, and assets must have clear boundaries. | Must |
 | REQ-ARCH-006 | Keep the initial engine as a modular monolith; split modules/crates only when justified. | Must |
 
-## 2. Platform
+## 2. Modularity and game data
+
+| ID | Requirement | Priority |
+|---|---|---|
+| REQ-ARCH-007 | Engine modules must have cohesive responsibilities and explicit interfaces; additional crates or processes require a concrete justification. | Must |
+| REQ-ARCH-008 | Engine code must remain independent of game-specific RPG schemas and rules; game code may depend on engine APIs. | Must |
+| REQ-GAME-001 | RPG content and tunable rules should be data-driven wherever practical, with reusable runtime behavior implemented in code. | Must |
+| REQ-GAME-002 | Game-specific data schemas and semantics must remain in the game layer, not in generic engine systems. | Must |
+| REQ-GAME-003 | Source and cooked data must have stable identifiers, explicit references, validation, and documented versioning before production use. | Must |
+| REQ-GAME-004 | The initial game-definition data format remains undecided until authoring, validation, versioning, and runtime requirements are evaluated. | Must |
+
+## 3. Platform
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -31,7 +42,7 @@ Requirement priorities:
 | REQ-PLAT-004 | Platform APIs exposed to Rust use fixed-layout C ABI types and explicit ownership. | Must |
 | REQ-PLAT-005 | Linux may be added later through a separate platform backend. | Should |
 
-## 3. Graphics
+## 4. Graphics
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -44,7 +55,7 @@ Requirement priorities:
 | REQ-GFX-007 | Enable optional/newer Vulkan features only after querying support. | Must |
 | REQ-GFX-008 | GPU resource lifetime and synchronization must be explicit. | Must |
 
-## 4. Build and quality
+## 5. Build and quality
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -56,7 +67,7 @@ Requirement priorities:
 | REQ-QUAL-003 | New dependencies require purpose, trade-off, alternative, license, and platform-impact review. | Must |
 | REQ-QUAL-004 | Milestone acceptance criteria and test evidence must be recorded. | Must |
 
-## 5. Gameplay gate
+## 6. Gameplay gate
 
 RPG gameplay implementation is blocked until all of the following are verified:
 
