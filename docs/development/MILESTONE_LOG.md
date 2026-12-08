@@ -125,6 +125,23 @@ M2.2 does not create a surface or query physical devices; those belong to M3.
 
 M3.1 is verified on the developer's Windows x64 machine. The diagnostic creates a short-lived window by design; it does not run an event loop or present a frame. Device inventory and presentation support remain pending M3.2/M3.3.
 
+### M3.2 — Physical-device inventory (implementation added; runtime verification pending)
+
+- Added `VulkanDeviceInventory::query`, which enumerates physical devices from the live Vulkan instance and snapshots their reported properties.
+- Added device extension enumeration, including an explicit `VK_KHR_swapchain` availability flag.
+- Added a complete Vulkan 1.0 core feature snapshot and a concise feature summary for renderer-relevant capabilities. Querying support does not enable any feature.
+- Added queue-family inventory, including queue count, capability flags, timestamp bits, transfer granularity, and per-family presentation support for the actual Win32 surface.
+- Added surface capability, format, and present-mode queries for each enumerated device.
+- Added `vulkan_device_inventory` diagnostic example and documented its output and limitations.
+- The inventory stores non-owning physical-device handles tied to the Vulkan instance lifetime. It does not create a logical device or swapchain and does not choose an adapter.
+- [ ] Run `cargo fmt --all` and `cargo fmt --all -- --check` on Windows x64 GNU.
+- [ ] Run `cargo check --workspace` on Windows x64 GNU.
+- [ ] Run `cargo test --workspace` on Windows x64 GNU.
+- [ ] Run `cargo clippy --workspace --all-targets -- -D warnings` on Windows x64 GNU.
+- [ ] Run `cargo run -p engine --example vulkan_device_inventory` and record device, extension, feature, queue, and surface output.
+
+M3.2 is not verified until the inventory diagnostic succeeds on the target Windows machine. M3.3 selection policy remains separate.
+
 ## M2 and later
 
 Use [Roadmap](../ROADMAP.md) for future acceptance criteria. Do not mark future milestones complete until tested.
