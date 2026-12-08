@@ -240,8 +240,12 @@ fn evaluate_candidate(
                     && queue.flags.contains(vk::QueueFlags::GRAPHICS)
                     && queue.supports_present
             });
-            let chosen_graphics = combined.or(graphics);
-            let chosen_present = combined.or(present);
+            let chosen_graphics = combined
+                .or(graphics)
+                .expect("a graphics queue was found above");
+            let chosen_present = combined
+                .or(present)
+                .expect("a present queue was found above");
             Some(QueueFamilySelection {
                 graphics: chosen_graphics.index,
                 present: chosen_present.index,
