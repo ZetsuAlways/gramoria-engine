@@ -24,7 +24,7 @@ Do not introduce SDL3 or GLFW into the initial Windows backend.
 
 - Win32 types such as `HWND` and `HINSTANCE` remain inside the native C implementation or the low-level FFI boundary.
 - The C ABI uses fixed-width integer types and explicitly documented structure layouts.
-- Rust receives an opaque `PlatformWindow` handle through the future safe `engine-platform` wrapper.
+- Rust's safe `engine-platform` wrapper uniquely owns the opaque `PlatformWindow` handle.
 - The owner of the opaque handle is responsible for destroying it exactly once.
 - Window creation, message pumping, native-handle access, and destruction must occur on the creating thread.
 - Native handles returned for Vulkan surface creation are borrowed; they do not transfer ownership to Rust or Vulkan.
@@ -114,7 +114,7 @@ Keyboard codes are Win32 virtual-key values. Mouse button codes are left=1, righ
 
 The workspace contains `engine-platform-sys` for raw FFI declarations/native C compilation and `engine-platform` for the safe Rust interface. The safe wrapper owns the opaque handle, exposes typed window events and errors, and is intentionally neither `Send` nor `Sync`. Native handles are exposed through a borrowed wrapper for the Vulkan Win32 surface path. Wrapper compilation and runtime behavior still require verification.
 
-The safe layer will own the opaque handle, expose Rust error/event types, and prevent cross-thread movement. Gameplay and renderer code must not call Win32 functions directly.
+The safe layer owns the opaque handle, exposes Rust error/event types, and prevents cross-thread movement. Gameplay and renderer code must not call Win32 functions directly.
 
 ## 6. Build approach
 
