@@ -1,5 +1,7 @@
 //! Deterministic physical-device and queue-family selection policy.
 
+use std::cmp::Reverse;
+
 use ash::vk;
 
 use super::{ApiVersion, PhysicalDeviceInfo, QueueFamilyInfo, VulkanDeviceInventory};
@@ -108,30 +110,33 @@ impl<'instance> VulkanDeviceInventory<'instance> {
         mode: DeviceSelectionMode,
     ) -> DeviceSelectionReport<'_, 'instance> {
         let mut evaluations = Vec::with_capacity(self.devices().len());
-        let mut selected_index = None;
-
         for (index, device) in self.devices().iter().enumerate() {
             let evaluation = evaluate_device(index, device);
             evaluations.push(evaluation);
         }
 
-        match mode {
-            DeviceSelectionMode::Automatic => {
-                selected_index = evaluations
-                    .iter()
-                    .filter(|evaluation| evaluation.eligible)
-                    .max_by_key(|evaluation| {
-                        let device = &self.devices()[evaluation.index];
-                        automatic_score(device, evaluation.queue_families.expect("eligible devices have queue families"))
-                    })
-                    .map(|evaluation| evaluation.index);
-            }
-            DeviceSelectionMode::ExplicitIndex(index) => {
-                if evaluations.get(index).is_some_and(|evaluation| evaluation.eligible) {
-                    selected_index = Some(index);
-                }
-            }
-        }
+        let selected_index = match mode {
+            DeviceSelectionMode::Automatic => evaluations
+                .iter()
+                .filter(|evaluation| evaluation.eligible)
+                .max_by_key(|evaluation| {
+                    let device = &self.devices()[evaluation.index];
+                    (
+                        automatic_score(
+                            device,
+                            evaluation
+                                .queue_families
+                                .expect("eligible devices have queue families"),
+                        ),
+                        Reverse(evaluation.index),
+                    )
+                })
+                .map(|evaluation| evaluation.index),
+            DeviceSelectionMode::ExplicitIndex(index) => evaluations
+                .get(index)
+                .filter(|evaluation| evaluation.eligible)
+                .map(|_| index),
+        };
 
         for evaluation in &mut evaluations {
             evaluation.selected = Some(evaluation.index) == selected_index;
