@@ -489,7 +489,70 @@ Start with validation and deterministic packaging. Any custom cooked
 format must have explicit versioning, alignment, endianness, and
 validation rules.
 
-## 10. Dependency policy
+## 10. Modular and data-driven game architecture
+
+The engine and the RPG must remain separate architectural concerns. The
+engine provides reusable runtime capabilities; the game defines its own
+content, rules, progression, encounters, and presentation through data
+and game-side code.
+
+### Modularity and dependency direction
+
+- Keep the engine as a modular monolith while its boundaries are still
+  evolving. Modularity means cohesive modules with explicit ownership
+  and interfaces, not automatically creating many crates or services.
+- Keep engine modules independent of Gramoria-specific RPG concepts.
+  Game code may depend on engine APIs; engine code must not depend on
+  game-specific types, content identifiers, or rules.
+- Separate platform, renderer, asset runtime, scene/runtime, tools, and
+  game responsibilities. Keep native platform details behind the
+  platform interface and Vulkan details behind renderer interfaces.
+- Prefer explicit data flow and narrow interfaces over global mutable
+  state, hidden registries, circular dependencies, or premature plugin
+  systems.
+- Split a module or crate when its responsibility, ownership, build
+  boundary, or test strategy justifies the split. Do not split solely
+  to make the directory tree look scalable.
+
+### Data-driven RPG direction
+
+- Game content and tunable rules should be represented as versioned
+  data wherever practical: item definitions, equipment, abilities,
+  enemy archetypes, NPC definitions, quests, dialogue, loot tables,
+  progression curves, encounter setups, and gameplay tuning.
+- Runtime systems should implement reusable behavior and consume
+  validated definitions. Avoid embedding individual item stats, enemy
+  values, quest content, or progression tables as hard-coded branches
+  in engine systems.
+- Keep game-specific schemas and interpretation in the game layer or
+  a dedicated game-data module. The engine may provide generic loading,
+  validation hooks, resource handles, and serialization infrastructure,
+  but it must not own RPG-specific schemas.
+- Separate editable source data from validated/cooked runtime data.
+  Preserve stable identifiers and explicit references between assets.
+- Validate required fields, value ranges, duplicate identifiers,
+  missing references, unsupported versions, and dependency cycles
+  where applicable before content reaches runtime.
+- Version data schemas and cooked formats. Define compatibility and
+  migration behavior before shipping content that must survive updates.
+- Keep content loading deterministic and report actionable errors that
+  identify the asset and field involved.
+- Data-driven does not mean every behavior must be expressible as data.
+  Complex or novel behavior may use Rust code behind clear interfaces;
+  data should configure and compose that behavior without becoming an
+  opaque general-purpose scripting framework.
+
+### Data format policy
+
+The initial source candidates remain glTF 2.0/GLB for models and PNG
+for textures. The format for game definitions and configuration is
+**TBD**; do not adopt JSON, TOML, YAML, a scripting language, or a
+custom binary format until concrete schema, authoring, validation,
+versioning, and runtime requirements have been evaluated. A future
+cooked format must be versioned and validated, and should be introduced
+only after the source-data workflow is proven.
+
+## 11. Dependency policy
 
 ```txt
   --------------------------------------------------------------------------
