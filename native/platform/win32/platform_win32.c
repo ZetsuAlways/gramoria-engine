@@ -1,8 +1,12 @@
 #define WIN32_LEAN_AND_MEAN
 #define UNICODE
 #define _UNICODE
+#ifndef WINVER
 #define WINVER 0x0A00
+#endif
+#ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0A00
+#endif
 
 #include <windows.h>
 #include <windowsx.h>
@@ -18,6 +22,11 @@ struct PlatformWindow {
     HINSTANCE instance;
     DWORD owner_thread_id;
     BOOL close_requested;
+
+    PlatformEvent pending_events[32];
+    uint32_t pending_event_count;
+    uint64_t pending_event_dropped_count;
+    BOOL pending_close_event;
 };
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
@@ -108,7 +117,7 @@ static BOOL CALLBACK platform_register_window_class(
     window_class.style = CS_HREDRAW | CS_VREDRAW;
     window_class.lpfnWndProc = platform_window_proc;
     window_class.hInstance = instance;
-    window_class.hCursor = LoadCursorW(NULL, IDC_ARROW);
+    window_class.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512));
     window_class.lpszClassName = PLATFORM_WINDOW_CLASS_NAME;
 
     atom = RegisterClassExW(&window_class);
@@ -227,6 +236,83 @@ static void platform_initialize_event(PlatformEvent* event, uint32_t event_type)
     event->event_type = event_type;
 }
 
+
+static void platform_remove_pending_event(PlatformWindow* window, uint32_t index)
+{
+    if (index >= window->pending_event_count) {
+        return;
+    }
+
+    if (index + 1u < window->pending_event_count) {
+        memmove(
+            &window->pending_events[index],
+            &window->pending_events[index + 1u],
+            (size_t)(window->pending_event_count - index - 1u) * sizeof(PlatformEvent)
+        );
+    }
+
+    window->pending_event_count--;
+}
+
+static void platform_queue_pending_event(
+    PlatformWindow* window,
+    const PlatformEvent* event
+)
+{
+    uint32_t i;
+    uint32_t remove_index;
+
+    /* Keep only the newest pending resize because it represents current state. */
+    if (event->event_type == PLATFORM_EVENT_RESIZED) {
+        for (i = 0; i < window->pending_event_count; ++i) {
+            if (window->pending_events[i].event_type == PLATFORM_EVENT_RESIZED) {
+                platform_remove_pending_event(window, i);
+                break;
+            }
+        }
+    }
+
+    if (window->pending_event_count >= 32u) {
+        remove_index = 32u;
+
+        /* Prefer dropping a stale resize over input or focus transitions. */
+        for (i = 0; i < window->pending_event_count; ++i) {
+            if (window->pending_events[i].event_type == PLATFORM_EVENT_RESIZED) {
+                remove_index = i;
+                break;
+            }
+        }
+
+        /* If there is no resize to discard, drop the oldest pending event. */
+        if (remove_index == 32u) {
+            remove_index = 0;
+        }
+
+        platform_remove_pending_event(window, remove_index);
+        window->pending_event_dropped_count++;
+    }
+
+    window->pending_events[window->pending_event_count++] = *event;
+}
+
+static BOOL platform_pop_pending_event(PlatformWindow* window, PlatformEvent* out_event)
+{
+    if (window->pending_event_count > 0) {
+        *out_event = window->pending_events[0];
+        platform_remove_pending_event(window, 0);
+        return TRUE;
+    }
+
+    /* Keep close notification outside the bounded queue so overflow cannot lose it. */
+    if (window->pending_close_event) {
+        window->pending_close_event = FALSE;
+        platform_initialize_event(out_event, PLATFORM_EVENT_CLOSE_REQUESTED);
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
 static BOOL platform_translate_message(
     PlatformWindow* window,
     const MSG* message,
@@ -236,34 +322,6 @@ static BOOL platform_translate_message(
     uint32_t button_code;
 
     switch (message->message) {
-        case WM_CLOSE:
-            window->close_requested = TRUE;
-            platform_initialize_event(out_event, PLATFORM_EVENT_CLOSE_REQUESTED);
-            return TRUE;
-
-        case WM_SIZE: {
-            RECT client_rect;
-            platform_initialize_event(out_event, PLATFORM_EVENT_RESIZED);
-            if (GetClientRect(window->hwnd, &client_rect)) {
-                out_event->width = (uint32_t)(client_rect.right - client_rect.left);
-                out_event->height = (uint32_t)(client_rect.bottom - client_rect.top);
-            } else {
-                out_event->width = (uint32_t)LOWORD(message->lParam);
-                out_event->height = (uint32_t)HIWORD(message->lParam);
-            }
-            return TRUE;
-        }
-
-        case WM_SETFOCUS:
-            platform_initialize_event(out_event, PLATFORM_EVENT_FOCUS_CHANGED);
-            out_event->value = 1;
-            return TRUE;
-
-        case WM_KILLFOCUS:
-            platform_initialize_event(out_event, PLATFORM_EVENT_FOCUS_CHANGED);
-            out_event->value = 0;
-            return TRUE;
-
         case WM_KEYDOWN:
         case WM_SYSKEYDOWN:
             platform_initialize_event(out_event, PLATFORM_EVENT_KEY_DOWN);
@@ -355,6 +413,7 @@ static LRESULT CALLBACK platform_window_proc(
     LPARAM l_param
 )
 {
+    PlatformEvent event;
     PlatformWindow* window = (PlatformWindow*)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
 
     if (message == WM_NCCREATE) {
@@ -370,8 +429,33 @@ static LRESULT CALLBACK platform_window_proc(
         case WM_CLOSE:
             if (window != NULL) {
                 window->close_requested = TRUE;
+                window->pending_close_event = TRUE;
             }
             return 0;
+
+        case WM_SIZE:
+            if (window != NULL) {
+                RECT client_rect;
+                platform_initialize_event(&event, PLATFORM_EVENT_RESIZED);
+                if (GetClientRect(hwnd, &client_rect)) {
+                    event.width = (uint32_t)(client_rect.right - client_rect.left);
+                    event.height = (uint32_t)(client_rect.bottom - client_rect.top);
+                } else {
+                    event.width = (uint32_t)LOWORD(l_param);
+                    event.height = (uint32_t)HIWORD(l_param);
+                }
+                platform_queue_pending_event(window, &event);
+            }
+            break;
+
+        case WM_SETFOCUS:
+        case WM_KILLFOCUS:
+            if (window != NULL) {
+                platform_initialize_event(&event, PLATFORM_EVENT_FOCUS_CHANGED);
+                event.value = (message == WM_SETFOCUS) ? 1 : 0;
+                platform_queue_pending_event(window, &event);
+            }
+            break;
 
         case WM_DPICHANGED: {
             const RECT* suggested_rect = (const RECT*)l_param;
@@ -563,6 +647,12 @@ PlatformStatus PLATFORM_CALL platform_window_poll_event(
         return platform_set_error(out_error, PLATFORM_STATUS_OK, ERROR_SUCCESS);
     }
 
+    /* PeekMessage dispatches sent messages; collect any events they queued. */
+    if (platform_pop_pending_event(window, out_event)) {
+        *out_has_event = 1;
+        return platform_set_error(out_error, PLATFORM_STATUS_OK, ERROR_SUCCESS);
+    }
+
     while (PeekMessageW(&message, window->hwnd, 0, 0, PM_REMOVE)) {
         TranslateMessage(&message);
 
@@ -573,6 +663,11 @@ PlatformStatus PLATFORM_CALL platform_window_poll_event(
         }
 
         DispatchMessageW(&message);
+
+        if (platform_pop_pending_event(window, out_event)) {
+            *out_has_event = 1;
+            return platform_set_error(out_error, PLATFORM_STATUS_OK, ERROR_SUCCESS);
+        }
     }
 
     return platform_set_error(out_error, PLATFORM_STATUS_OK, ERROR_SUCCESS);
