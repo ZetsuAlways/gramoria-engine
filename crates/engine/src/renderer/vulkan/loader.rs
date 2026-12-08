@@ -2,6 +2,7 @@ use std::ffi::{CStr, c_char};
 use std::fmt;
 
 use ash::{Entry, vk};
+use engine_platform::PlatformError;
 
 const WIN32_SURFACE_EXTENSION: &str = "VK_KHR_win32_surface";
 const SURFACE_EXTENSION: &str = "VK_KHR_surface";
@@ -46,6 +47,7 @@ pub enum VulkanError {
         available: ApiVersion,
     },
     MissingRequiredExtension(&'static str),
+    Platform(PlatformError),
     VulkanCall {
         operation: &'static str,
         result: vk::Result,
@@ -71,6 +73,7 @@ impl fmt::Display for VulkanError {
                     "Required Vulkan instance extension is unavailable: {name}"
                 )
             }
+            Self::Platform(error) => write!(formatter, "Platform window error: {error}"),
             Self::VulkanCall { operation, result } => {
                 write!(formatter, "{operation} failed: {result:?}")
             }
