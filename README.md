@@ -26,15 +26,18 @@ The current milestone is M0 (development environment). See the [roadmap](docs/RO
 
 Start with these documents:
 
+- [Project rules](RULES.md) — mandatory naming, structure, coding, testing, and workflow rules
 - [Project brief](docs/PROJECT_BRIEF.md) — vision, scope, and initial success condition
 - [Requirements](docs/REQUIREMENTS.md) — project-level requirements
 - [Architecture](docs/ARCHITECTURE.md) — subsystem boundaries and technical design
 - [Architecture decisions](docs/DECISIONS.md) — accepted and proposed decisions
 - [Roadmap](docs/ROADMAP.md) — milestones and acceptance criteria
 - [Build and test guide](docs/BUILD_AND_TEST.md) — development environment and verification
-- [Coding standards](docs/CODING_STANDARDS.md) — implementation conventions
+- [Coding standards](docs/CODING_STANDARDS.md) — language-specific implementation conventions
 - [Contributing guide](docs/CONTRIBUTING.md) — contribution workflow
 - [Documentation index](docs/README.md) — complete documentation map
+
+The root [.editorconfig](.editorconfig) defines shared editor whitespace and line-ending defaults.
 
 ## Development principle
 
