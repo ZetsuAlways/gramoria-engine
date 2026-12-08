@@ -1,6 +1,6 @@
 # Vulkan Runtime
 
-**Status:** M2.1 loader discovery is implemented; Windows build and runtime verification are pending.
+**Status:** M2.1 loader discovery is verified on Windows x64; M2.2 instance creation is implemented and awaiting target-machine verification.
 
 ## 1. Scope
 
@@ -18,7 +18,7 @@ This document tracks the Vulkan boundary and its ownership rules. The implementa
 
 The dependency is intentionally limited to `ash`; no window adapter, allocator, renderer framework, or validation-layer package is introduced.
 
-## 3. Current loader discovery
+## 3. M2.1 — Loader discovery
 
 `engine::renderer::vulkan::VulkanLoader` owns the ash `Entry` and a snapshot of global loader capabilities.
 
@@ -37,20 +37,34 @@ The capability snapshot reports whether the loader advertises:
 - `VK_LAYER_KHRONOS_validation`.
 - Vulkan 1.1 or newer loader API support.
 
+The developer verified on Windows x64 that `cargo clippy --workspace --all-targets -- -D warnings` passed, `cargo test --workspace` passed (9 tests), and `vulkan_diagnostics` reported loader API 1.4.363 with the required Win32 extension pair, debug-utils, and Khronos validation layer available.
+
 The diagnostics example does not create a Vulkan instance, surface, physical device, logical device, or swapchain. Global extension availability does not prove that a physical device supports a device extension or can present to a particular surface.
 
-## 4. Ownership and unsafe boundary
+## 4. M2.2 — Instance and development diagnostics
+
+`VulkanInstance::create(&VulkanLoader)` now:
+
+1. Rejects loaders below the Vulkan 1.1 baseline.
+2. Requires both `VK_KHR_surface` and `VK_KHR_win32_surface`; it returns a typed error if either is unavailable.
+3. Requests Vulkan 1.1 and supplies Gramoria application/engine metadata.
+4. Enables `VK_LAYER_KHRONOS_validation` only when the loader advertises it.
+5. Enables `VK_EXT_debug_utils` and creates a warning/error debug messenger only when the extension is advertised.
+6. Returns typed initialization errors for Vulkan API failures.
+
+Validation and debug-utils are optional and checked independently. Missing optional development support does not prevent instance creation. The debug messenger is created after the instance, so it does not receive messages emitted during the `vkCreateInstance` call itself.
+
+## 5. Ownership and unsafe boundary
 
 - `VulkanLoader` owns `ash::Entry`.
-- `Entry` must outlive every `ash::Instance` and dispatch object created from it.
+- `VulkanInstance<'loader>` carries a borrow marker tied to its originating loader, preventing the loader from being dropped first.
+- `VulkanInstance` owns the `ash::Instance`, optional debug-utils dispatch object, and optional debug messenger.
+- Its `Drop` implementation destroys the debug messenger first and the instance second. The loader remains alive until the instance owner is dropped.
 - Ash Vulkan calls are unsafe at the API boundary; each unsafe block must document why its loader entry point and arguments are valid.
-- The loader and capability snapshot are immutable after construction. Re-enumeration can be added later if a concrete runtime requirement appears.
-- Instance and debug messenger ownership will be introduced in the next M2 slice. Do not store raw Vulkan handles without an explicit owner and destruction path.
-
-## 5. Next M2 slice
-
-The next implementation step creates an instance with application/engine metadata and a Vulkan 1.1 requested API version, enables the required Win32 surface extensions only when advertised, and conditionally enables validation/debug-utils support. The debug messenger must be destroyed before the instance, and the instance before the loader.
+- No physical device, logical device, surface, or swapchain is created in M2.2. Those objects will receive explicit owners in their respective milestones.
 
 ## 6. Verification
 
-Run the commands in [Build and Test](../BUILD_AND_TEST.md). The pure capability tests do not require a Vulkan driver; the diagnostics example does require a loadable system Vulkan loader. Record the actual output from the target Windows machine before marking loader enumeration verified.
+Run the commands in [Build and Test](../BUILD_AND_TEST.md). The loader diagnostics example reports global loader support. The instance diagnostics example attempts actual instance creation and reports which optional diagnostics were enabled.
+
+Successful instance creation still does not prove that a physical device supports `VK_KHR_swapchain`, that a queue can present to the engine's actual Win32 surface, or that a swapchain can be created. Those are M3/M4 acceptance requirements.
