@@ -54,7 +54,7 @@ fn print_device(index: usize, device: &PhysicalDeviceInfo<'_>) {
     println!("  Usable surface lists: {}", device.has_usable_surface_support());
 
     println!("  Selected core features: {:#?}", device.features);
-    println!("  Complete Vulkan 1.0 core feature set: {:#?}", device.core_features);
+    println!("  Complete Vulkan 1.0 core feature set: {:#?}", device.core_features);\n    println!("  Vulkan 1.1 core features: {:#?}", device.vulkan_11_features);
 
     println!("  Queue families:");
     if device.queue_families.is_empty() {
