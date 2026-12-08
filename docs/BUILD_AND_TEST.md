@@ -143,6 +143,18 @@ The example prints the loader API version, Vulkan 1.1 baseline availability, the
 
 Record the exact output. A missing loader should produce an actionable Rust error. A missing optional validation layer or debug-utils extension should be reported as unavailable, not treated as a crash. This example does not create a Vulkan instance or prove physical-device/surface presentation support.
 
+### 6.2 Engine Vulkan instance diagnostics
+
+Run from the repository root on Windows x64:
+
+```powershell
+cargo run -p engine --example vulkan_instance_diagnostics
+```
+
+This example creates and then explicitly drops a Vulkan 1.1 instance. It reports whether the Khronos validation layer and debug-utils messenger were enabled. Required Win32 surface extensions are mandatory for this initial backend; missing support or an instance-creation failure is returned as an actionable error.
+
+The debug messenger is created after the instance and therefore does not capture messages emitted during `vkCreateInstance`. This example does not create a Win32 surface or select a physical device.
+
 The pure capability tests can run without a Vulkan loader:
 
 ```powershell
