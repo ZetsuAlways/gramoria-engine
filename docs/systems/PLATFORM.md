@@ -1,6 +1,6 @@
 # Platform Backend
 
-**Status:** ABI v1 is implemented and tested at the FFI/layout level. The Win32 window backend is implemented in the M1.2 work branch but still requires a Windows-target build and runtime verification.
+**Status:** ABI v1 is implemented and tested at the FFI/layout level. The M1.2 Win32 backend has passed the developer-reported Windows x64 GNU Cargo check and FFI test build; visible window and interactive event behavior remain unverified.
 
 ## 1. Purpose
 
@@ -122,7 +122,7 @@ Compile native C from `crates/engine-platform-sys/build.rs` using the `cc` crate
 
 The C translation unit implements the Win32 window lifecycle and message translation. The build script links `user32` and compiles the backend through the `cc` crate. The implementation uses Win32 APIs directly and introduces no SDL3 or GLFW dependency.
 
-The backend has not yet been built or run after the M1.2 implementation. Verify the C compiler selection and linker output with a clean verbose Cargo build on Windows x64.
+The developer ran `cargo check -p engine-platform-sys -vv` successfully and `cargo test -p engine-platform-sys` with 2 passing tests. Cargo reported the `user32` and static backend link directives, and the test executable linked successfully. These checks verify compilation/link integration and ABI/layout tests, not actual window creation, message delivery, or DPI behavior. Runtime verification on Windows remains required.
 
 ## 7. Testing
 
