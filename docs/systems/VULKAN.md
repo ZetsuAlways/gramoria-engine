@@ -1,6 +1,6 @@
 # Vulkan Runtime
 
-**Status:** M2.1 loader discovery, M2.2 instance lifecycle, and M3.1 Win32 surface creation/teardown are verified on Windows x64.
+**Status:** M2.1 loader discovery, M2.2 instance lifecycle, and M3.1 Win32 surface creation/teardown are verified on Windows x64. M3.2 inventory has been run; M3.3 selection policy is implemented and awaiting full workspace verification.
 
 ## 1. Scope
 
@@ -85,7 +85,7 @@ The `vulkan_surface_diagnostics` example creates a window, Vulkan instance, and 
 cargo run -p engine --example vulkan_surface_diagnostics
 ```
 
-The developer verified this path on Windows x64. `cargo fmt --all -- --check`, `cargo check --workspace`, `cargo test --workspace` (9 passed, 0 failed), and `cargo clippy --workspace --all-targets -- -D warnings` all completed successfully. The diagnostics example reported successful surface creation, surface destruction, and instance/loader teardown. Its window is intentionally short-lived because the example does not run an event loop. Physical-device enumeration and presentation support queries remain separate M3.2/M3.3 work.
+The developer verified this path on Windows x64. `cargo fmt --all -- --check`, `cargo check --workspace`, `cargo test --workspace` (9 passed, 0 failed), and `cargo clippy --workspace --all-targets -- -D warnings` all completed successfully. The diagnostics example reported successful surface creation, surface destruction, and instance/loader teardown. Its window is intentionally short-lived because the example does not run an event loop. Physical-device inventory and queue-family selection are handled by M3.2/M3.3. This example still does not create a logical device or present a frame.
 
 
 ## 8. M3.2 — Physical-device and surface inventory
