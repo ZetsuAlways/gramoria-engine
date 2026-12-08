@@ -109,4 +109,41 @@ Run:
 cargo run -p engine --example vulkan_device_inventory
 ```
 
-M3.2 remains unverified until this diagnostic is built and run on the target Windows x64 machine. M3.3 will use the observed data to implement an explicit device/queue selection policy. No logical device or swapchain is created in M3.2.
+The developer ran this diagnostic on Windows x64. The observed adapters were:
+
+- NVIDIA GeForce MX130: API 1.4.312, `VK_KHR_swapchain` available, graphics and present support available on queue family 0, and nonempty surface format/present-mode lists.
+- Intel UHD Graphics 620: API 1.0.50, `VK_KHR_swapchain` available, graphics and present support available on queue family 0, and nonempty surface format/present-mode lists. Its reported API version is below the engine's Vulkan 1.1 baseline and therefore it is not eligible for selection.
+
+The inventory run is recorded, while the full workspace format/check/test/Clippy verification for the repaired M3.2 source remains pending. No logical device or swapchain is created in M3.2.
+
+## 9. M3.3 — Physical-device and queue selection
+
+`VulkanDeviceInventory::select_device()` evaluates every inventory entry and returns a `DeviceSelectionReport`. Each `DeviceEvaluation` preserves eligibility, selected state, proposed queue-family indices, and all rejection reasons.
+
+The mandatory eligibility rules are:
+
+1. Physical-device API version is Vulkan 1.1 or newer.
+2. `VK_KHR_swapchain` is advertised by the physical device.
+3. At least one queue family has a nonzero queue count and the graphics capability.
+4. At least one queue family has a nonzero queue count and supports presentation to the exact inventory surface.
+5. Surface format and present-mode lists are both nonempty.
+
+A combined graphics/present queue family is preferred. Separate queue families are accepted when no combined family exists. Automatic adapter ranking prefers a combined queue family first, then uses physical-device type as a tie-breaker (discrete, integrated, virtual, CPU, other). Enumeration order is the final stable tie-breaker. Vendor ID, model name, and driver version are not preference criteria.
+
+For debugging, `select_device_by_index(index)` selects only the requested inventory index. It never silently falls back to another adapter; a missing or ineligible requested index produces no selection while retaining the full evaluation report.
+
+The selection policy only evaluates capabilities and returns borrowed references/indices. It does not create a logical device, request queues, enable device features, create a swapchain, or present a frame.
+
+Run the combined inventory and selection diagnostic:
+
+```powershell
+cargo run -p engine --example vulkan_device_inventory
+```
+
+To force an inventory index for diagnostics:
+
+```powershell
+cargo run -p engine --example vulkan_device_inventory -- 0
+```
+
+The index is the zero-based order printed by that run; it is not a persistent adapter identifier.
