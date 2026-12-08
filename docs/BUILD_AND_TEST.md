@@ -193,7 +193,7 @@ This creates a temporary Win32 window and Vulkan surface, then inventories every
 
 The raw driver-version value is intentionally not decoded because its encoding is vendor-specific. Queue-family present support is queried against the exact surface created by this example.
 
-This is an inventory only. It does not create a logical device, enable any queried feature, select an adapter, create a swapchain, or present a frame. Record the complete output, especially whether each physical device supports `VK_KHR_swapchain`, a graphics queue, a present queue, and nonempty surface format/present-mode lists.
+This inventory section does not create a logical device, enable any queried feature, create a swapchain, or present a frame. The example then prints the M3.3 selection report described in section 6.5. Record the complete output, especially whether each physical device supports `VK_KHR_swapchain`, a graphics queue, a present queue, and nonempty surface format/present-mode lists.
 
 ### 6.5 Physical-device selection policy
 
