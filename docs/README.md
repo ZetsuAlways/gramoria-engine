@@ -1,17 +1,18 @@
 # Documentation Index
 
-This directory contains the project brief, requirements, architecture, implementation guidance, milestone plan, and verification records for Gramoria.
+This directory contains the project brief, requirements, architecture, implementation guidance, milestone plan, and verification records for Gramoria. The mandatory repository-wide rules are maintained in the root [RULES.md](../RULES.md).
 
 ## Start here
 
-1. [Project brief](PROJECT_BRIEF.md) — project vision, scope, and success condition.
-2. [Requirements](REQUIREMENTS.md) — normative project requirements.
-3. [Architecture](ARCHITECTURE.md) — runtime ownership, subsystem boundaries, and technical design.
-4. [Architecture decisions](DECISIONS.md) — accepted and proposed architecture decisions.
-5. [Roadmap](ROADMAP.md) — milestone sequence and acceptance criteria.
-6. [Build and test](BUILD_AND_TEST.md) — toolchain, build commands, and evidence policy.
-7. [Coding standards](CODING_STANDARDS.md) — language and code-quality conventions.
-8. [Contributing](CONTRIBUTING.md) — contribution and review workflow.
+1. [Project rules](../RULES.md) — mandatory naming, structure, coding, testing, and workflow rules.
+2. [Project brief](PROJECT_BRIEF.md) — project vision, scope, and success condition.
+3. [Requirements](REQUIREMENTS.md) — normative project requirements.
+4. [Architecture](ARCHITECTURE.md) — runtime ownership, subsystem boundaries, and technical design.
+5. [Architecture decisions](DECISIONS.md) — accepted and proposed decisions.
+6. [Roadmap](ROADMAP.md) — milestone sequence and acceptance criteria.
+7. [Build and test](BUILD_AND_TEST.md) — toolchain, build commands, and evidence policy.
+8. [Coding standards](CODING_STANDARDS.md) — language-specific code-quality conventions.
+9. [Contributing](CONTRIBUTING.md) — contribution and review workflow.
 
 ## System design notes
 
