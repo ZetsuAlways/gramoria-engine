@@ -117,7 +117,7 @@ pub struct VulkanDeviceInventory<'instance> {
 
 impl<'instance> VulkanDeviceInventory<'instance> {
     /// Enumerates devices and queries their support for the supplied surface.
-    pub fn query(surface: &VulkanSurface<'_, '_, '_>) -> Result<Self, VulkanError> {
+    pub fn query(surface: &VulkanSurface<'instance, '_, '_>) -> Result<Self, VulkanError> {
         // Obtain the owner from the surface itself so a caller cannot pair a
         // surface with a different Vulkan instance.
         let instance = surface.instance();
