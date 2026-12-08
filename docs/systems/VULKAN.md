@@ -1,6 +1,6 @@
 # Vulkan Runtime
 
-**Status:** M2.1 loader discovery and M2.2 instance lifecycle are verified on Windows x64. M3.1 Win32 surface ownership is implemented and awaiting target-machine verification.
+**Status:** M2.1 loader discovery, M2.2 instance lifecycle, and M3.1 Win32 surface creation/teardown are verified on Windows x64.
 
 ## 1. Scope
 
@@ -85,4 +85,4 @@ The `vulkan_surface_diagnostics` example creates a window, Vulkan instance, and 
 cargo run -p engine --example vulkan_surface_diagnostics
 ```
 
-Implementation is not runtime verification. Surface creation, validation output, and teardown must be confirmed on the target Windows machine before M3.1 is considered verified. Physical-device enumeration and presentation support queries remain separate M3.2/M3.3 work.
+The developer verified this path on Windows x64. `cargo fmt --all -- --check`, `cargo check --workspace`, `cargo test --workspace` (9 passed, 0 failed), and `cargo clippy --workspace --all-targets -- -D warnings` all completed successfully. The diagnostics example reported successful surface creation, surface destruction, and instance/loader teardown. Its window is intentionally short-lived because the example does not run an event loop. Physical-device enumeration and presentation support queries remain separate M3.2/M3.3 work.
