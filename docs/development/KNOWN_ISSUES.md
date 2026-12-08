@@ -15,9 +15,11 @@ This file tracks unresolved technical questions and behaviors that have not yet 
 | KI-006 | Initial window sizing uses system DPI rather than the eventual window monitor DPI. | Client-area dimensions may be inaccurate when the initial window is placed on a monitor with a different scale factor. | Verify on mixed-DPI monitors and revise creation/placement sizing before claiming DPI correctness. |
 | KI-007 | WM_QUIT is consumed by the first window polled on its thread. | A future multi-window application could notify only one window of thread shutdown. | Move thread-quit handling to an application/thread-level platform pump before multi-window support. |
 | KI-008 | End-to-end event, thread-affinity, and DPI behavior of the safe platform wrapper is not fully evidenced. | Individual lifecycle or input events may still be missing or incorrectly translated. | Run the documented Win32 smoke test and record the observed event sequence on Windows x64 GNU. |
-| KI-010 | M2.2 Vulkan instance creation and debug-messenger teardown have not yet been verified on the target Windows machine. | Instance setup, optional layer/extension enablement, or destruction order may fail at runtime. | Run `cargo run -p engine --example vulkan_instance_diagnostics`; inspect output and validation messages. |
+
 
 ## Resolved / observed
+
+- M2.2 Vulkan instance lifecycle was verified on Windows x64: the diagnostics example created the instance, reported Vulkan API 1.1.0, reported the Khronos validation layer and debug-utils as enabled, and completed instance/debug-messenger teardown. No validation messages appeared in the supplied output.
 
 - Cargo `cc` build-script compiler selection was verified in verbose build output; the developer confirmed the UCRT64 toolchain directory is on `PATH`.
 - The committed `Cargo.lock` includes both platform crates and the resolved `cc` build dependency graph.
