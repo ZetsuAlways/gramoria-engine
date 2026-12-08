@@ -7,6 +7,11 @@ use std::rc::Rc;
 
 use engine_platform_sys as sys;
 
+/// Modifier bits shared with the native input backend.
+pub const MODIFIER_SHIFT: u32 = 1 << 0;
+pub const MODIFIER_CONTROL: u32 = 1 << 1;
+pub const MODIFIER_ALT: u32 = 1 << 2;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WindowConfig {
     pub title: String,
