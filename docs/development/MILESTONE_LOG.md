@@ -31,7 +31,7 @@ M0 remains in progress until the remaining environment and hardware checks are c
 
 ## M1 — Native Win32 platform
 
-**Status:** In progress on `work/m1.1-platform-ffi-foundation`. M1.1 FFI/build foundation is verified; M1.2 Win32 window implementation is staged and awaiting a Windows-target build and runtime test.
+**Status:** In progress on `work/m1.1-platform-ffi-foundation`. M1.1 FFI/build foundation and M1.2 native compilation/link path are verified; visible window and event runtime behavior remain unverified.
 
 ### M1.1 — FFI and native build foundation
 
@@ -48,7 +48,8 @@ M0 remains in progress until the remaining environment and hardware checks are c
 - Win32 window creation/destruction, UTF-8 title conversion, message pumping, and event translation have been added to `native/platform/win32/platform_win32.c`.
 - The ABI header and Rust FFI declarations now share input event, modifier, mouse-button, and repeat-flag constants.
 - The build script now links `user32`.
-- [ ] Build and test the new C backend on Windows x64 GNU; no compile result is claimed yet.
+- [x] Developer ran `cargo check -p engine-platform-sys -vv`; Cargo finished successfully for Windows x64 GNU and emitted the `user32` and static backend link directives.
+- [x] Developer ran `cargo test -p engine-platform-sys`: 2 passed, 0 failed. The test executable linked successfully; tests cover ABI version and shared-structure layout, not interactive window behavior.
 - [ ] Verify visible window creation, close request, resize, focus, keyboard, mouse, minimize/restore, and destruction.
 - [ ] Verify Per-Monitor V2 behavior on the supported Windows version and multi-monitor DPI transitions.
 
