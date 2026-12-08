@@ -15,7 +15,8 @@ This file tracks unresolved technical questions and behaviors that have not yet 
 | KI-005 | Runtime behavior of the minimal Win32 probe is not separately recorded. | Compile/link success does not prove visible window behavior. | Confirm the probe window appears and closes normally, if this was not already observed. |
 | KI-006 | Initial window sizing uses system DPI rather than the eventual window monitor DPI. | Client-area dimensions may be inaccurate when the initial window is placed on a monitor with a different scale factor. | Verify on mixed-DPI monitors and revise creation/placement sizing before claiming DPI correctness. |
 | KI-007 | WM_QUIT is consumed by the first window polled on its thread. | A future multi-window application could notify only one window of thread shutdown. | Move thread-quit handling to an application/thread-level platform pump before multi-window support. |
-| KI-008 | The safe engine-platform wrapper has been added but has not been compiled or tested. | Type/API or FFI integration issues may remain. | Run cargo fmt --check, cargo check --workspace, and cargo test --workspace on Windows x64 GNU. |
+| KI-008 | The safe engine-platform wrapper has been added but has not been compiled or tested. | Type/API or FFI integration issues may remain. | Run cargo fmt --all -- --check, cargo check --workspace, and cargo test --workspace on Windows x64 GNU. |
+| KI-009 | Cargo.lock does not yet include the platform crates and resolved cc dependency graph. | Reproducible workspace builds are not fully captured by the committed lockfile. | Run cargo check --workspace, review the generated lockfile, and commit it. |
 
 ## Resolved / observed
 
