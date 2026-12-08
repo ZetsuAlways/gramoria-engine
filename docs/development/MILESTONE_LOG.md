@@ -123,7 +123,7 @@ M2.2 does not create a surface or query physical devices; those belong to M3.
 - [x] Developer ran `cargo clippy --workspace --all-targets -- -D warnings`; completed successfully.
 - [x] Developer ran `cargo run -p engine --example vulkan_surface_diagnostics`; output confirmed Win32 Vulkan surface creation, surface destruction, and instance/loader teardown.
 
-M3.1 is verified on the developer's Windows x64 machine. The diagnostic creates a short-lived window by design; it does not run an event loop or present a frame. Device inventory and presentation support remain pending M3.2/M3.3.
+M3.1 is verified on the developer's Windows x64 machine. The diagnostic creates a short-lived window by design; it does not run an event loop or present a frame. M3.2 inventory and M3.3 selection policy have since been implemented; M4 still owns logical-device creation and frame presentation.
 
 ### M3.2 — Physical-device inventory (runtime diagnostic run; full workspace verification pending)
 
