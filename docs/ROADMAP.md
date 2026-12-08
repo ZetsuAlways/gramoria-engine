@@ -57,23 +57,23 @@ Acceptance criteria:
 
 ## M3 — Surface and physical-device selection
 
-**Status:** In progress. M3.1 is verified. M3.2 physical-device inventory is implemented and awaiting target-machine build/runtime verification.
+**Status:** In progress. M3.1 is verified. M3.2 inventory has been run on the target machine; full workspace verification remains pending. M3.3 selection policy is implemented; source verification remains pending.
 
 **Goal:** Connect the native window to Vulkan and select a device that can render and present.
 
 Implementation slices:
 
 - **M3.1 — Win32 surface:** create and own a Win32 surface from the safe platform window wrapper; enforce instance/window lifetime ordering.
-- **M3.2 — Physical-device inventory:** enumerate device properties, driver/API versions, extensions, core features, queue families, and support for the concrete Win32 surface. An inventory diagnostic is implemented; runtime verification is pending.
-- **M3.3 — Selection policy:** require swapchain, graphics, present, and usable surface capabilities; retain explicit adapter selection for diagnostics.
+- **M3.2 — Physical-device inventory:** enumerate device properties, driver/API versions, extensions, core features, queue families, and support for the concrete Win32 surface. The diagnostic was run on the target Windows machine.
+- **M3.3 — Selection policy:** require Vulkan 1.1+, swapchain, graphics, present, and nonempty surface format/present-mode lists; prefer a shared graphics/present queue; expose deterministic automatic selection and explicit inventory-index selection for diagnostics.
 
 Acceptance criteria:
 
 - [x] Win32 surface creation succeeds (verified on Windows x64).
-- [ ] Physical devices and their API/driver versions are logged (M3.2 diagnostic implemented; runtime verification pending).
-- [ ] Required device extensions and features are queried.
-- [ ] Graphics and surface-presentation queue support is verified.
-- [ ] Surface formats, capabilities, and present modes are enumerated.
+- [x] Physical devices and their API/driver versions are logged (M3.2 diagnostic run on Windows x64).
+- [x] Required device extensions and core features are queried.
+- [x] Graphics and surface-presentation queue support is verified for the reported adapters.
+- [x] Surface formats, capabilities, and present modes are enumerated.
 - [ ] Device-selection policy supports explicit adapter selection for debugging.
 
 ## M4 — Swapchain and deterministic presentation
