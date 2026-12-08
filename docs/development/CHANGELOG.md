@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-08
+
+### Architecture and game-content direction
+
+- Added accepted modular-monolith and data-driven game-content guidance to the architecture decision register.
+- Clarified engine/game dependency direction and the boundary between generic engine facilities and RPG-specific schemas.
+- Added requirements and roadmap criteria for stable asset identifiers, explicit references, validation, versioning, and source-versus-cooked data.
+- Left the game-definition serialization format undecided pending concrete authoring and runtime requirements.
+
+
 This file records notable project-level milestones, architecture changes, and documentation updates. It is not a substitute for the detailed milestone evidence log.
 
 ## 2026-12-07 — Repository and documentation baseline
