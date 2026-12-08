@@ -15,10 +15,12 @@ This file tracks unresolved technical questions and behaviors that have not yet 
 | KI-006 | Initial window sizing uses system DPI rather than the eventual window monitor DPI. | Client-area dimensions may be inaccurate when the initial window is placed on a monitor with a different scale factor. | Verify on mixed-DPI monitors and revise creation/placement sizing before claiming DPI correctness. |
 | KI-007 | WM_QUIT is consumed by the first window polled on its thread. | A future multi-window application could notify only one window of thread shutdown. | Move thread-quit handling to an application/thread-level platform pump before multi-window support. |
 | KI-008 | End-to-end event, thread-affinity, and DPI behavior of the safe platform wrapper is not fully evidenced. | Individual lifecycle or input events may still be missing or incorrectly translated. | Run the documented Win32 smoke test and record the observed event sequence on Windows x64 GNU. |
-| KI-009 | M3.1 Win32 Vulkan surface creation and teardown have not yet been verified on the target Windows machine. | The engine may still have a runtime surface-creation or lifetime issue. | Run `cargo run -p engine --example vulkan_surface_diagnostics` with validation enabled and record the output. |
+
 
 
 ## Resolved / observed
+
+- M3.1 Win32 Vulkan surface creation and teardown were verified on Windows x64. The developer ran formatting check, workspace check, all workspace tests (9 passed, 0 failed), Clippy with warnings denied, and `vulkan_surface_diagnostics`; output confirmed successful surface creation/destruction and instance/loader teardown. The diagnostic window is intentionally short-lived. This does not yet verify physical-device presentation support or frame presentation.
 
 - M2.2 Vulkan instance lifecycle was verified on Windows x64: the diagnostics example created the instance, reported Vulkan API 1.1.0, reported the Khronos validation layer and debug-utils as enabled, and completed instance/debug-messenger teardown. No validation messages appeared in the supplied output.
 
