@@ -34,7 +34,7 @@ impl QueueFamilySelection {
 }
 
 /// The selection strategy used to produce a report.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DeviceSelectionMode {
     /// Rank every eligible adapter using the documented automatic policy.
     Automatic,
