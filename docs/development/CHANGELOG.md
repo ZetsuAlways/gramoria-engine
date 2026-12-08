@@ -19,3 +19,11 @@ This file records notable project-level milestones, architecture changes, and do
 - Added initial system design notes for engine core, platform, renderer, asset pipeline, and gameplay.
 - Reformatted requirements and roadmap for consistent Markdown rendering.
 - Synchronized milestone, known-issue, build, and test documentation without claiming unverified runtime behavior.
+
+## 2026-12-08 — Project rules and editor configuration
+
+- Added root RULES.md as the authoritative repository-wide engineering and naming convention.
+- Defined file, directory, identifier, Rust, C, C++, shader, and asset naming rules.
+- Consolidated architecture boundaries, FFI safety, Vulkan correctness, dependency review, testing evidence, and Git workflow requirements.
+- Added root .editorconfig for UTF-8, LF line endings, final newlines, whitespace cleanup, and language-appropriate indentation.
+- Linked the rules from the root README, documentation index, contributing guide, and coding standards.
