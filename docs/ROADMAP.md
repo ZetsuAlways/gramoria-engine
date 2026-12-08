@@ -57,7 +57,15 @@ Acceptance criteria:
 
 ## M3 — Surface and physical-device selection
 
+**Status:** In progress. M3.1 Win32 surface ownership is implemented; target-machine runtime verification is pending.
+
 **Goal:** Connect the native window to Vulkan and select a device that can render and present.
+
+Implementation slices:
+
+- **M3.1 — Win32 surface:** create and own a Win32 surface from the safe platform window wrapper; enforce instance/window lifetime ordering.
+- **M3.2 — Physical-device inventory:** enumerate device properties, driver/API versions, extensions, features, and queue families.
+- **M3.3 — Selection policy:** require swapchain, graphics, present, and usable surface capabilities; retain explicit adapter selection for diagnostics.
 
 Acceptance criteria:
 
