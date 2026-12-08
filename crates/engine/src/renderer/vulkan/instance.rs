@@ -2,7 +2,6 @@
 
 use std::ffi::{CStr, c_char};
 use std::io::Write;
-use std::marker::PhantomData;
 
 use ash::vk;
 
@@ -15,10 +14,10 @@ const DEBUG_UTILS_EXTENSION: &CStr = c"VK_EXT_debug_utils";
 
 /// Owns a Vulkan instance and optional debug messenger.
 ///
-/// The borrow of `VulkanLoader` guarantees that the dynamically loaded
+/// The stored borrow of `VulkanLoader` guarantees that the dynamically loaded
 /// `Entry` remains alive until this instance has been destroyed.
 pub struct VulkanInstance<'loader> {
-    _loader: PhantomData<&'loader VulkanLoader>,
+    loader: &'loader VulkanLoader,
     instance: ash::Instance,
     debug_utils: Option<ash::ext::debug_utils::Instance>,
     debug_messenger: Option<vk::DebugUtilsMessengerEXT>,
@@ -48,9 +47,7 @@ impl<'loader> VulkanInstance<'loader> {
         }
 
         for extension in REQUIRED_INSTANCE_EXTENSIONS {
-            let name = extension
-                .to_str()
-                .expect("Vulkan extension names are ASCII");
+            let name = extension.to_str().expect("Vulkan extension names are ASCII");
             if !capabilities.has_instance_extension(name) {
                 return Err(VulkanError::MissingRequiredExtension(name));
             }
@@ -87,12 +84,10 @@ impl<'loader> VulkanInstance<'loader> {
 
         // SAFETY: the Entry is owned by the borrowed loader; all C strings and
         // pointer arrays remain alive for the duration of vkCreateInstance.
-        let instance =
-            unsafe { loader.entry().create_instance(&create_info, None) }.map_err(|result| {
-                VulkanError::VulkanCall {
-                    operation: "vkCreateInstance",
-                    result,
-                }
+        let instance = unsafe { loader.entry().create_instance(&create_info, None) }
+            .map_err(|result| VulkanError::VulkanCall {
+                operation: "vkCreateInstance",
+                result,
             })?;
 
         let (debug_utils, debug_messenger) = if debug_utils_enabled {
@@ -118,7 +113,7 @@ impl<'loader> VulkanInstance<'loader> {
         };
 
         Ok(Self {
-            _loader: PhantomData,
+            loader,
             instance,
             debug_utils,
             debug_messenger,
@@ -130,6 +125,11 @@ impl<'loader> VulkanInstance<'loader> {
     /// Borrows the raw ash instance for subsequent renderer initialization.
     pub fn raw(&self) -> &ash::Instance {
         &self.instance
+    }
+
+    /// Borrows the Entry whose dynamic library owns this instance's dispatch.
+    pub(crate) fn entry(&self) -> &ash::Entry {
+        self.loader.entry()
     }
 
     pub fn api_version(&self) -> ApiVersion {
