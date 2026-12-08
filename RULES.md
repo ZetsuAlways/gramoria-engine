@@ -19,6 +19,8 @@ If a local convention conflicts with an accepted architecture decision or a requ
 8. Prefer explicit ownership, predictable behavior, testability, and readable code over cleverness or premature optimization.
 9. Implement in small, buildable milestones. Do not skip milestone gates.
 10. Treat repository documentation and recorded test evidence as the project source of truth.
+11. Keep the engine modular with explicit boundaries; do not split modules or crates without a concrete reason.
+12. Build RPG content and tunable game rules as data-driven definitions wherever practical, while keeping reusable behavior in code.
 
 ## 2. Language and communication
 
@@ -144,7 +146,23 @@ Prefer descriptive names. Use established abbreviations only when broadly unders
 - Do not introduce an ECS, service locator, plugin framework, or broad abstraction before a real use case exists.
 - Keep public APIs minimal. Make implementation details private by default.
 
-## 7. C and FFI rules
+## 7. Modular and data-driven game rules
+
+- Keep engine capabilities separate from game-specific content and rules.
+- Game code may depend on engine APIs; engine code must not depend on RPG-specific schemas, identifiers, or gameplay rules.
+- Prefer cohesive modules with explicit responsibilities, narrow interfaces, and clear ownership.
+- Keep the modular monolith approach until a concrete ownership, testing, build, or deployment need justifies another crate or process.
+- Do not introduce a plugin framework, service locator, generalized scripting VM, or large abstraction solely in anticipation of future scale.
+- Represent content and tunable rules as data where practical, including definitions such as items, equipment, abilities, enemies, quests, dialogue, loot tables, and progression values.
+- Runtime systems should consume validated definitions rather than hard-code individual content values or content-specific branching.
+- Keep game-specific data schemas in the game layer. Engine facilities may provide generic asset loading, resource handles, validation infrastructure, and serialization support without taking ownership of RPG semantics.
+- Separate editable source data from cooked/runtime data. Use stable identifiers and explicit references.
+- Validate schema versions, required fields, ranges, duplicate identifiers, and missing references before runtime use.
+- Keep data loading deterministic and diagnostics actionable.
+- Do not select a game-definition format or custom binary format before evaluating authoring, validation, versioning, migration, and runtime needs.
+- Data-driven design does not prohibit code for complex behavior. Use Rust code behind clear interfaces when behavior cannot be expressed cleanly as configuration.
+
+## 8. C and FFI rules
 
 - Keep the C ABI narrow, versioned where appropriate, and documented.
 - Use fixed-width integer types such as uint32_t and int32_t for shared ABI fields.
@@ -160,7 +178,7 @@ Prefer descriptive names. Use established abbreviations only when broadly unders
 - Check all allocation and OS API results. Return explicit status/error information.
 - Do not change an established ABI structure or enum silently. Update the ABI version and documentation when compatibility is affected.
 
-## 8. C++ tool rules
+## 9. C++ tool rules
 
 - C++ code belongs in standalone tools under tools/.
 - Use CMake for standalone C++ tool builds.
@@ -169,7 +187,7 @@ Prefer descriptive names. Use established abbreviations only when broadly unders
 - Use modern standard C++ supported by the selected UCRT64 toolchain, but do not depend on compiler extensions without a documented reason.
 - Do not introduce a C++ runtime into the engine without an approved ADR describing the boundary, ownership, build, and deployment consequences.
 
-## 9. Vulkan and GPU rules
+## 10. Vulkan and GPU rules
 
 - Use Vulkan directly through Rust ash bindings.
 - Vulkan 1.1 is the proposed initial baseline; verify loader and physical-device support at runtime.
@@ -183,7 +201,7 @@ Prefer descriptive names. Use established abbreviations only when broadly unders
 - Treat unresolved validation errors in milestone test paths as blockers.
 - Do not add a custom GPU allocator, render graph, or advanced rendering feature before profiling or a concrete requirement justifies it.
 
-## 10. Build, dependencies, and generated files
+## 11. Build, dependencies, and generated files
 
 - Cargo manages the Rust workspace and Rust dependencies.
 - The cc crate compiles native C from Cargo build scripts.
@@ -199,7 +217,7 @@ Prefer descriptive names. Use established abbreviations only when broadly unders
 - Keep source assets separate from generated/cooked assets.
 - Do not commit secrets, credentials, personal machine paths, or machine-specific configuration.
 
-## 11. Formatting and whitespace
+## 12. Formatting and whitespace
 
 The root .editorconfig is the baseline for editors that support EditorConfig.
 
@@ -212,7 +230,7 @@ The root .editorconfig is the baseline for editors that support EditorConfig.
 - Keep lines readable; split long expressions and declarations when it improves reviewability.
 - Do not reformat unrelated files in a functional change.
 
-## 12. Comments and documentation
+## 13. Comments and documentation
 
 - Comments explain intent, invariants, ownership, safety, constraints, or non-obvious behavior. Do not narrate obvious syntax.
 - Keep comments accurate when code changes. Remove stale comments.
@@ -225,7 +243,7 @@ The root .editorconfig is the baseline for editors that support EditorConfig.
 - Update architecture, requirements, ADRs, build instructions, known issues, and milestone logs when the change affects them.
 - Do not mark a milestone complete merely because code has been written.
 
-## 13. Testing and verification
+## 14. Testing and verification
 
 - Add unit tests for deterministic logic and invariants.
 - Add integration tests for subsystem boundaries and lifecycle behavior.
@@ -247,7 +265,7 @@ Recommended workspace checks:
 
 Run native and hardware-specific verification in addition to these commands when the change requires it.
 
-## 14. Git and change management
+## 15. Git and change management
 
 - Use focused branches for milestones or coherent tasks. Do not commit directly to main during active implementation.
 - Keep commits small and logically complete.
@@ -265,7 +283,7 @@ Run native and hardware-specific verification in addition to these commands when
 - Before merging, ensure the branch is based on the intended target and relevant checks pass.
 - A pull request description should include purpose, design, files changed, verification, and known limitations.
 
-## 15. Change workflow
+## 16. Change workflow
 
 Before implementing a subsystem or significant feature:
 
@@ -281,7 +299,7 @@ Before implementing a subsystem or significant feature:
 
 For bug fixes, reproduce or identify the failing condition before changing code whenever practical. Do not conceal a failed check; diagnose it and record the result.
 
-## 16. Milestone gates and prohibited shortcuts
+## 17. Milestone gates and prohibited shortcuts
 
 - Do not begin RPG gameplay until the renderer can create a Win32 Vulkan surface, select a compatible GPU and graphics/presentation queues, create a swapchain, and present a deterministic frame.
 - Do not add a second platform abstraction or native runtime without a concrete requirement.
@@ -292,7 +310,7 @@ For bug fixes, reproduce or identify the failing condition before changing code 
 - Do not suppress compiler warnings, validation errors, or failing tests merely to make a milestone appear complete.
 - Do not claim implementation status that exceeds the available test evidence.
 
-## 17. Rule changes
+## 18. Rule changes
 
 These rules may evolve as the engine matures. A change that affects architecture, ABI compatibility, platform support, build toolchain, or milestone gates must be reviewed and recorded in DECISIONS.md or a new ADR. Update this document and related documentation in the same coherent change.
 
