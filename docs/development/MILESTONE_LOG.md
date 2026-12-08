@@ -60,6 +60,13 @@ M0 remains in progress until the remaining environment and hardware checks are c
 
 M1 is not accepted until its full roadmap acceptance criteria have been verified on Windows.
 
+### Architecture direction update — 2026-12-08
+
+- [x] Recorded modular-monolith principles and explicit engine/game dependency direction.
+- [x] Recorded data-driven RPG content direction, including validated definitions, stable identifiers, explicit references, and source/cooked separation.
+- [x] Kept the game-definition data format undecided; no serialization dependency or custom format has been selected.
+- [ ] These are architecture requirements for later asset/gameplay milestones, not evidence that a data pipeline or gameplay system has been implemented.
+
 ## M2 and later
 
 No implementation or test evidence is recorded for M2 or later milestones. Use [Roadmap](../ROADMAP.md) for their acceptance criteria. Do not mark future milestones complete until tested.
