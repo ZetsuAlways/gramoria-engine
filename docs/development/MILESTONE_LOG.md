@@ -109,10 +109,6 @@ The M2.1 diagnostics path creates no Vulkan instance, debug messenger, surface, 
 
 M2.2 does not create a surface or query physical devices; those belong to M3.
 
-## M2 and later
-
-Use [Roadmap](../ROADMAP.md) for future acceptance criteria. Do not mark future milestones complete until tested.
-
 ## M3 — Surface and physical-device selection
 
 ### M3.1 — Win32 surface ownership (implementation added; runtime verification pending)
@@ -128,3 +124,7 @@ Use [Roadmap](../ROADMAP.md) for future acceptance criteria. Do not mark future 
 - [ ] Run `cargo run -p engine --example vulkan_surface_diagnostics` and record successful creation/teardown and validation output.
 
 M3.1 is not considered verified until the Windows runtime diagnostic succeeds. Device inventory and presentation support remain pending M3.2/M3.3.
+
+## M2 and later
+
+Use [Roadmap](../ROADMAP.md) for future acceptance criteria. Do not mark future milestones complete until tested.
