@@ -53,7 +53,8 @@ fn print_device(index: usize, device: &PhysicalDeviceInfo<'_>) {
     println!("  Present modes available: {}", device.present_modes.len());
     println!("  Usable surface lists: {}", device.has_usable_surface_support());
 
-    println!("  Core feature snapshot: {:#?}", device.features);
+    println!("  Selected core features: {:#?}", device.features);
+    println!("  Complete Vulkan 1.0 core feature set: {:#?}", device.core_features);
 
     println!("  Queue families:");
     if device.queue_families.is_empty() {
