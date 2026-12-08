@@ -1,3 +1,10 @@
+## 2026-12-08 — Safe platform wrapper foundation
+
+- Added `engine-platform` to the Cargo workspace and connected it to `engine-platform-sys`.
+- Added thread-affine window ownership, typed event decoding, native error reporting, borrowed Win32 handles, and explicit destruction.
+- Added unit tests for event decoding; compilation and test execution are still pending on Windows x64 GNU.
+- Recorded initial DPI sizing and thread-wide `WM_QUIT` behavior as issues to verify before expanding platform lifecycle support.
+
 # Changelog
 
 ## 2026-12-08
