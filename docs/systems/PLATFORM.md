@@ -1,6 +1,6 @@
 # Platform Backend
 
-**Status:** ABI v1 is implemented and tested at the FFI/layout level. The M1.2 Win32 backend has passed the developer-reported Windows x64 GNU Cargo check and FFI test build; visible window and interactive event behavior remain unverified.
+**Status:** ABI v1 is implemented and tested at the FFI/layout level. The native Win32 backend has passed the developer-reported Windows x64 GNU Cargo check and FFI test build. The safe Rust wrapper has now been added to the workspace, but its compilation and runtime behavior are not yet verified.
 
 ## 1. Purpose
 
@@ -112,7 +112,7 @@ Keyboard codes are Win32 virtual-key values. Mouse button codes are left=1, righ
 
 ## 5. Rust integration
 
-The workspace now contains the low-level `engine-platform-sys` crate for FFI declarations and native C compilation. The safe `engine-platform` wrapper remains a later M1 task; its existing placeholder manifest is intentionally not part of the workspace yet.
+The workspace contains `engine-platform-sys` for raw FFI declarations/native C compilation and `engine-platform` for the safe Rust interface. The safe wrapper owns the opaque handle, exposes typed window events and errors, and is intentionally neither `Send` nor `Sync`. Native handles are exposed through a borrowed wrapper for the Vulkan Win32 surface path. Wrapper compilation and runtime behavior still require verification.
 
 The safe layer will own the opaque handle, expose Rust error/event types, and prevent cross-thread movement. Gameplay and renderer code must not call Win32 functions directly.
 
@@ -129,6 +129,7 @@ The developer ran `cargo check -p engine-platform-sys -vv` successfully and `car
 M1 platform verification will include:
 
 - C/Rust ABI version and structure-layout agreement (M1.1 tests reported passing on Windows x64 GNU).
+- Safe wrapper construction, event decoding, explicit destruction, and drop behavior.
 - Window creation and destruction.
 - Event delivery for close, resize, focus, keyboard, and mouse.
 - Correct behavior when the OS message queue contains multiple events.
