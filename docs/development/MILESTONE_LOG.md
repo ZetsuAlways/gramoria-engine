@@ -41,7 +41,7 @@ M0 remains in progress until the remaining environment and hardware checks are c
 - [x] `cargo check -p engine-platform-sys` succeeded on Windows x64 GNU after a clean rebuild.
 - [x] Verbose build output confirmed the C translation unit was compiled and archived by the `cc` build script.
 - [x] `cargo test -p engine-platform-sys`: 2 passed, 0 failed (ABI version and C/Rust structure layout).
-- [ ] Commit the regenerated `Cargo.lock` containing the `cc` build dependency and its resolved transitive dependencies.
+- [ ] Regenerate and commit `Cargo.lock` after the safe wrapper joins the workspace; it must include both platform crates and the resolved `cc` build dependency graph.
 
 ### M1.2 — Win32 window implementation
 
