@@ -60,7 +60,7 @@ M0 remains in progress until the remaining environment and hardware checks are c
 
 M1 is not accepted until its full roadmap acceptance criteria have been verified on Windows.
 
-### Architecture direction update — 2026-12-08
+## Architecture direction update — 2026-12-08
 
 - [x] Recorded modular-monolith principles and explicit engine/game dependency direction.
 - [x] Recorded data-driven RPG content direction, including validated definitions, stable identifiers, explicit references, and source/cooked separation.
