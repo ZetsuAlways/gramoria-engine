@@ -108,6 +108,22 @@ migration, and runtime requirements are understood. Data-driven design
 does not require every behavior to be configuration; complex behavior
 may remain code behind clear interfaces.
 
+### ADR-012 --- Dynamically load the Vulkan loader
+
+**Status:** Accepted
+
+Use Ash's `loaded` feature and `Entry::load()` for the initial runtime.
+A machine without a usable Vulkan loader must receive a normal,
+actionable initialization error rather than failing at the operating
+system's loader-link stage.
+
+This avoids requiring the Vulkan SDK import library for the initial
+Windows GNU link. The trade-off is that loader availability is
+discovered at runtime and the `Entry` owner must outlive every instance
+and dispatch object created from it. Compile-time linkage through
+`Entry::linked()` remains a possible future choice if deployment
+requirements justify it.
+
 ## Decision change process
 
 1.  State the problem and constraints.
