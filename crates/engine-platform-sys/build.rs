@@ -2,10 +2,10 @@ use std::env;
 use std::path::PathBuf;
 
 fn main() {
-    let target_os = env::var("CARGO_CFG_TARGET_OS")
-        .expect("Cargo must provide CARGO_CFG_TARGET_OS");
-    let target_arch = env::var("CARGO_CFG_TARGET_ARCH")
-        .expect("Cargo must provide CARGO_CFG_TARGET_ARCH");
+    let target_os =
+        env::var("CARGO_CFG_TARGET_OS").expect("Cargo must provide CARGO_CFG_TARGET_OS");
+    let target_arch =
+        env::var("CARGO_CFG_TARGET_ARCH").expect("Cargo must provide CARGO_CFG_TARGET_ARCH");
 
     if target_os != "windows" || target_arch != "x86_64" {
         panic!(
