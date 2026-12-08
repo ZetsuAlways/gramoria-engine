@@ -111,19 +111,19 @@ M2.2 does not create a surface or query physical devices; those belong to M3.
 
 ## M3 — Surface and physical-device selection
 
-### M3.1 — Win32 surface ownership (implementation added; runtime verification pending)
+### M3.1 — Win32 surface ownership (verified on Windows x64)
 
 - Added the local `engine-platform` dependency to the engine so surface creation consumes a safe `&Window`.
 - Changed `VulkanInstance` to retain its actual `VulkanLoader` borrow, ensuring child dispatch uses the same live Vulkan entry.
 - Added `VulkanSurface`, which owns `vk::SurfaceKHR` and borrows both the Vulkan instance and native window. Its destructor destroys the surface before either parent can be destroyed.
 - Added `vulkan_surface_diagnostics` to exercise window, instance, and surface creation/destruction on Windows.
-- [ ] Run `cargo fmt --all -- --check` on Windows x64 GNU.
-- [ ] Run `cargo check --workspace` on Windows x64 GNU.
-- [ ] Run `cargo test --workspace` on Windows x64 GNU.
-- [ ] Run `cargo clippy --workspace --all-targets -- -D warnings` on Windows x64 GNU.
-- [ ] Run `cargo run -p engine --example vulkan_surface_diagnostics` and record successful creation/teardown and validation output.
+- [x] Developer ran `cargo fmt --all` followed by `cargo fmt --all -- --check` on Windows x64 GNU; formatting check passed.
+- [x] Developer ran `cargo check --workspace`; completed successfully.
+- [x] Developer ran `cargo test --workspace`: 9 passed, 0 failed (engine 4, engine-platform 3, engine-platform-sys 2).
+- [x] Developer ran `cargo clippy --workspace --all-targets -- -D warnings`; completed successfully.
+- [x] Developer ran `cargo run -p engine --example vulkan_surface_diagnostics`; output confirmed Win32 Vulkan surface creation, surface destruction, and instance/loader teardown.
 
-M3.1 is not considered verified until the Windows runtime diagnostic succeeds. Device inventory and presentation support remain pending M3.2/M3.3.
+M3.1 is verified on the developer's Windows x64 machine. The diagnostic creates a short-lived window by design; it does not run an event loop or present a frame. Device inventory and presentation support remain pending M3.2/M3.3.
 
 ## M2 and later
 
