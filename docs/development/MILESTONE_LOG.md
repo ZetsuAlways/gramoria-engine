@@ -125,7 +125,7 @@ M2.2 does not create a surface or query physical devices; those belong to M3.
 
 M3.1 is verified on the developer's Windows x64 machine. The diagnostic creates a short-lived window by design; it does not run an event loop or present a frame. Device inventory and presentation support remain pending M3.2/M3.3.
 
-### M3.2 — Physical-device inventory (implementation added; runtime verification pending)
+### M3.2 — Physical-device inventory (runtime diagnostic run; full workspace verification pending)
 
 - Added `VulkanDeviceInventory::query`, which enumerates physical devices from the live Vulkan instance and snapshots their reported properties.
 - Added device extension enumeration, including an explicit `VK_KHR_swapchain` availability flag.
@@ -135,13 +135,33 @@ M3.1 is verified on the developer's Windows x64 machine. The diagnostic creates 
 - Added surface capability, format, and present-mode queries for each enumerated device.
 - Added `vulkan_device_inventory` diagnostic example and documented its output and limitations.
 - The inventory stores non-owning physical-device handles tied to the Vulkan instance lifetime. It does not create a logical device or swapchain and does not choose an adapter.
-- [ ] Run `cargo fmt --all` and `cargo fmt --all -- --check` on Windows x64 GNU.
-- [ ] Run `cargo check --workspace` on Windows x64 GNU.
-- [ ] Run `cargo test --workspace` on Windows x64 GNU.
-- [ ] Run `cargo clippy --workspace --all-targets -- -D warnings` on Windows x64 GNU.
-- [ ] Run `cargo run -p engine --example vulkan_device_inventory` and record device, extension, feature, queue, and surface output.
+- [x] Developer ran `cargo run -p engine --example vulkan_device_inventory` on Windows x64 and supplied the complete diagnostic output.
+- [x] Output reported NVIDIA GeForce MX130 (API 1.4.312) with `VK_KHR_swapchain`, graphics/present support, and nonempty surface lists.
+- [x] Output reported Intel UHD Graphics 620 (API 1.0.50) with `VK_KHR_swapchain`, graphics/present support, and nonempty surface lists. Its API version is below the required Vulkan 1.1 baseline.
+- [ ] Run `cargo fmt --all` and `cargo fmt --all -- --check` on Windows x64 GNU against the current M3.3 branch.
+- [ ] Run `cargo check --workspace` on Windows x64 GNU against the current M3.3 branch.
+- [ ] Run `cargo test --workspace` on Windows x64 GNU against the current M3.3 branch.
+- [ ] Run `cargo clippy --workspace --all-targets -- -D warnings` on Windows x64 GNU against the current M3.3 branch.
 
-M3.2 is not verified until the inventory diagnostic succeeds on the target Windows machine. M3.3 selection policy remains separate.
+The M3.2 diagnostic run is recorded. The full workspace verification items remain open because they have not yet been reported against the current branch sources.
+
+### M3.3 — Device and queue-family selection policy (implementation added; verification pending)
+
+- Added `VulkanDeviceInventory::select_device()` for deterministic automatic selection.
+- Added `select_device_by_index(index)` for explicit adapter debugging. An unavailable or ineligible index does not silently fall back.
+- Added per-device evaluation records with eligibility, selected state, queue-family indices, and typed rejection reasons.
+- Required Vulkan 1.1+, `VK_KHR_swapchain`, nonzero graphics and present queues, and nonempty surface format and present-mode lists.
+- Prefers a single queue family that supports both graphics and presentation; accepts separate families otherwise.
+- Automatic ranking prefers a shared graphics/present family, then device type; enumeration order is the final stable tie-breaker. Vendor/model/driver identity is not a preference.
+- Added eight pure policy unit tests covering the Vulkan 1.1 baseline, swapchain requirement, graphics/present queue requirements, surface lists, combined/separate queues, and zero-count queues.
+- Extended `vulkan_device_inventory` to print the selection report and accept an optional zero-based inventory index.
+- [ ] Run `cargo fmt --all -- --check` on Windows x64 GNU.
+- [ ] Run `cargo check --workspace` on Windows x64 GNU.
+- [ ] Run `cargo test --workspace` on Windows x64 GNU; confirm the new selection tests pass.
+- [ ] Run `cargo clippy --workspace --all-targets -- -D warnings` on Windows x64 GNU.
+- [ ] Run the diagnostic in automatic mode and with an explicit index; verify NVIDIA is eligible and Intel is rejected for its reported API version.
+
+M3.3 does not create a logical device, enable device features, create a swapchain, or present a frame.
 
 ## M2 and later
 
