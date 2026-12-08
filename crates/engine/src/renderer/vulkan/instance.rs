@@ -1,9 +1,10 @@
 //! Vulkan instance ownership and optional development diagnostics.
 
 use std::ffi::{CStr, c_char};
+use std::io::Write;
 use std::marker::PhantomData;
 
-use ash::{vk, Entry};
+use ash::vk;
 
 use super::{ApiVersion, VulkanError, VulkanLoader};
 
@@ -199,6 +200,7 @@ unsafe extern "system" fn vulkan_debug_callback(
         }
     };
 
-    eprintln!("[Vulkan {severity:?} {message_types:?}] {message}");
+    let mut stderr = std::io::stderr().lock();
+    let _ = writeln!(stderr, "[Vulkan {severity:?} {message_types:?}] {message}");
     vk::FALSE
 }
