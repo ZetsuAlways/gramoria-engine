@@ -50,7 +50,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     println!();
-    println!("Instance layers ({}):", capabilities.instance_layers().len());
+    println!(
+        "Instance layers ({}):",
+        capabilities.instance_layers().len()
+    );
     for layer in capabilities.instance_layers() {
         println!("  {layer}");
     }

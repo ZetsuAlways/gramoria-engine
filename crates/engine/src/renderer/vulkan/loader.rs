@@ -1,7 +1,7 @@
 use std::ffi::{CStr, c_char};
 use std::fmt;
 
-use ash::{vk, Entry};
+use ash::{Entry, vk};
 
 const WIN32_SURFACE_EXTENSION: &str = "VK_KHR_win32_surface";
 const SURFACE_EXTENSION: &str = "VK_KHR_surface";
@@ -58,12 +58,18 @@ impl fmt::Display for VulkanError {
             Self::LoaderUnavailable(message) => {
                 write!(formatter, "Vulkan loader could not be loaded: {message}")
             }
-            Self::UnsupportedApiVersion { required, available } => write!(
+            Self::UnsupportedApiVersion {
+                required,
+                available,
+            } => write!(
                 formatter,
                 "Vulkan loader API {available} is below the required baseline {required}"
             ),
             Self::MissingRequiredExtension(name) => {
-                write!(formatter, "Required Vulkan instance extension is unavailable: {name}")
+                write!(
+                    formatter,
+                    "Required Vulkan instance extension is unavailable: {name}"
+                )
             }
             Self::VulkanCall { operation, result } => {
                 write!(formatter, "{operation} failed: {result:?}")
@@ -148,15 +154,17 @@ impl VulkanLoader {
         // Safety: both enumeration calls use entry points from the live Entry.
         let extension_properties = unsafe { entry.enumerate_instance_extension_properties(None) }
             .map_err(|result| VulkanError::VulkanCall {
-                operation: "vkEnumerateInstanceExtensionProperties",
-                result,
-            })?;
+            operation: "vkEnumerateInstanceExtensionProperties",
+            result,
+        })?;
 
         // Safety: layer enumeration uses the live Vulkan entry point.
-        let layer_properties = unsafe { entry.enumerate_instance_layer_properties() }
-            .map_err(|result| VulkanError::VulkanCall {
-                operation: "vkEnumerateInstanceLayerProperties",
-                result,
+        let layer_properties =
+            unsafe { entry.enumerate_instance_layer_properties() }.map_err(|result| {
+                VulkanError::VulkanCall {
+                    operation: "vkEnumerateInstanceLayerProperties",
+                    result,
+                }
             })?;
 
         let instance_extensions = extension_properties
@@ -223,26 +231,32 @@ mod tests {
 
     #[test]
     fn api_version_checks_vulkan_1_1_baseline() {
-        assert!(!ApiVersion {
-            major: 1,
-            minor: 0,
-            patch: 99,
-        }
-        .supports_vulkan_1_1());
+        assert!(
+            !ApiVersion {
+                major: 1,
+                minor: 0,
+                patch: 99,
+            }
+            .supports_vulkan_1_1()
+        );
 
-        assert!(ApiVersion {
-            major: 1,
-            minor: 1,
-            patch: 0,
-        }
-        .supports_vulkan_1_1());
+        assert!(
+            ApiVersion {
+                major: 1,
+                minor: 1,
+                patch: 0,
+            }
+            .supports_vulkan_1_1()
+        );
 
-        assert!(ApiVersion {
-            major: 1,
-            minor: 3,
-            patch: 0,
-        }
-        .supports_vulkan_1_1());
+        assert!(
+            ApiVersion {
+                major: 1,
+                minor: 3,
+                patch: 0,
+            }
+            .supports_vulkan_1_1()
+        );
     }
 
     #[test]

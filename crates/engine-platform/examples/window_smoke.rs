@@ -5,11 +5,7 @@ use std::time::Duration;
 use engine_platform::{Window, WindowConfig};
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let config = WindowConfig::new(
-        "Gramoria Engine - Platform Smoke Test",
-        1280,
-        720,
-    );
+    let config = WindowConfig::new("Gramoria Engine - Platform Smoke Test", 1280, 720);
 
     let mut window = Window::new(config)?;
 

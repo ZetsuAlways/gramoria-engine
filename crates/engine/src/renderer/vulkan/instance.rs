@@ -8,10 +8,7 @@ use ash::vk;
 
 use super::{ApiVersion, VulkanError, VulkanLoader};
 
-const REQUIRED_INSTANCE_EXTENSIONS: [&CStr; 2] = [
-    c"VK_KHR_surface",
-    c"VK_KHR_win32_surface",
-];
+const REQUIRED_INSTANCE_EXTENSIONS: [&CStr; 2] = [c"VK_KHR_surface", c"VK_KHR_win32_surface"];
 
 const VALIDATION_LAYER: &CStr = c"VK_LAYER_KHRONOS_validation";
 const DEBUG_UTILS_EXTENSION: &CStr = c"VK_EXT_debug_utils";
@@ -51,7 +48,9 @@ impl<'loader> VulkanInstance<'loader> {
         }
 
         for extension in REQUIRED_INSTANCE_EXTENSIONS {
-            let name = extension.to_str().expect("Vulkan extension names are ASCII");
+            let name = extension
+                .to_str()
+                .expect("Vulkan extension names are ASCII");
             if !capabilities.has_instance_extension(name) {
                 return Err(VulkanError::MissingRequiredExtension(name));
             }
@@ -88,10 +87,12 @@ impl<'loader> VulkanInstance<'loader> {
 
         // SAFETY: the Entry is owned by the borrowed loader; all C strings and
         // pointer arrays remain alive for the duration of vkCreateInstance.
-        let instance = unsafe { loader.entry().create_instance(&create_info, None) }
-            .map_err(|result| VulkanError::VulkanCall {
-                operation: "vkCreateInstance",
-                result,
+        let instance =
+            unsafe { loader.entry().create_instance(&create_info, None) }.map_err(|result| {
+                VulkanError::VulkanCall {
+                    operation: "vkCreateInstance",
+                    result,
+                }
             })?;
 
         let (debug_utils, debug_messenger) = if debug_utils_enabled {
