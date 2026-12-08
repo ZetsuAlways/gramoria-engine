@@ -89,12 +89,16 @@ This is a manual integration smoke test, not an automated proof of every input e
 
 ## 4. Native C compilation
 
-The planned platform sys crate will compile native C through a Cargo build script using the `cc` crate. When that build script is introduced:
+The `engine-platform-sys` crate currently compiles `native/platform/win32/platform_win32.c` through `crates/engine-platform-sys/build.rs` using the `cc` crate. The build script rejects targets other than Windows x86_64 and links `user32`.
 
-1. Run Cargo with verbose output.
-2. Confirm that the selected compiler is the intended UCRT64 GCC.
-3. Confirm target architecture and required Windows system libraries.
-4. Record the exact command/output and result.
+To verify compiler selection after a clean rebuild, run:
+
+```powershell
+cargo clean -p engine-platform-sys
+cargo check -p engine-platform-sys -vv
+```
+
+Inspect the verbose output and confirm that Cargo invokes the intended MSYS2 UCRT64 GCC for `x86_64-pc-windows-gnu`. Record the exact compiler path and result. The standalone C probe below validates basic compiler/linker availability only; it does not replace this crate-level check.
 
 A standalone Win32 compiler probe may use:
 
