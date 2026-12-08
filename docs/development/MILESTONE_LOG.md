@@ -53,11 +53,19 @@ M0 remains in progress until the remaining environment and hardware checks are c
 - [ ] Verify visible window creation, close request, resize, focus, keyboard, mouse, minimize/restore, and destruction.
 - [ ] Verify Per-Monitor V2 behavior on the supported Windows version and multi-monitor DPI transitions.
 
+### M1.3 — Safe wrapper lifecycle hardening
+
+- The safe wrapper now checks its owned handle before polling, querying close state, or borrowing native handles.
+- Calling those methods after explicit destruction returns a typed platform error instead of panicking.
+- A deterministic regression test covers the destroyed-window state.
+- [ ] Run the new regression test on Windows x64 GNU.
+- [ ] Run the complete workspace format, check, and test commands after pulling this change.
+
 ### Remaining M1 work
 
 - [x] Add the safe Rust `engine-platform` wrapper, with typed events/errors, thread-affine ownership, borrowed native handles, and explicit destruction.
-- [ ] Compile and test the safe wrapper on Windows x64 GNU; no result has been recorded yet.
 - [ ] Verify event delivery, thread affinity, resize/minimize/restore, and shutdown behavior end-to-end.
+- [ ] Verify Per-Monitor V2 behavior on the supported Windows version and multi-monitor DPI transitions.
 
 M1 is not accepted until its full roadmap acceptance criteria have been verified on Windows.
 

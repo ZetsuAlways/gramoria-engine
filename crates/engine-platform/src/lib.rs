@@ -56,6 +56,13 @@ impl PlatformError {
         }
     }
 
+    fn destroyed_window() -> Self {
+        Self {
+            status: sys::PLATFORM_STATUS_INVALID_ARGUMENT,
+            native_code: 0,
+        }
+    }
+
     fn malformed_abi() -> Self {
         Self {
             status: sys::PLATFORM_STATUS_WIN32_ERROR,
@@ -198,11 +205,11 @@ impl Window {
         })
     }
 
-    fn raw_handle(&self) -> NonNull<sys::PlatformWindow> {
-        self.handle
-            .expect("window handle exists until successful destroy")
+    fn live_handle(&self) -> Result<NonNull<sys::PlatformWindow>, PlatformError> {
+        self.handle.ok_or_else(PlatformError::destroyed_window)
     }
 
+    /// Returns an error if this window has already been destroyed.
     pub fn poll_event(&mut self) -> Result<Option<WindowEvent>, PlatformError> {
         let mut raw_event = sys::PlatformEvent::default();
         let mut has_event = 0;
@@ -211,7 +218,7 @@ impl Window {
         // SAFETY: The owned handle is live and this type cannot cross threads.
         let status = unsafe {
             sys::platform_window_poll_event(
-                self.raw_handle().as_ptr(),
+                self.live_handle()?.as_ptr(),
                 &mut raw_event,
                 &mut has_event,
                 &mut native_error,
@@ -231,6 +238,7 @@ impl Window {
         Ok(Some(decode_event(raw_event)))
     }
 
+    /// Returns an error if this window has already been destroyed.
     pub fn should_close(&self) -> Result<bool, PlatformError> {
         let mut value = 0;
         let mut native_error = sys::PlatformError::default();
@@ -238,7 +246,7 @@ impl Window {
         // SAFETY: The owned handle is live and this type cannot cross threads.
         let status = unsafe {
             sys::platform_window_should_close(
-                self.raw_handle().as_ptr(),
+                self.live_handle()?.as_ptr(),
                 &mut value,
                 &mut native_error,
             )
@@ -252,6 +260,7 @@ impl Window {
         Ok(value == 1)
     }
 
+    /// Returns an error if this window has already been destroyed.
     pub fn native_handles(&self) -> Result<NativeWindowHandles<'_>, PlatformError> {
         let mut hwnd = core::ptr::null_mut();
         let mut hinstance = core::ptr::null_mut();
@@ -260,7 +269,7 @@ impl Window {
         // SAFETY: The owned handle is live and output pointers refer to locals.
         let status = unsafe {
             sys::platform_window_get_native_handles(
-                self.raw_handle().as_ptr(),
+                self.live_handle()?.as_ptr(),
                 &mut hwnd,
                 &mut hinstance,
                 &mut native_error,
@@ -358,6 +367,23 @@ fn decode_event(event: sys::PlatformEvent) -> WindowEvent {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn destroyed_window_methods_return_errors_without_panicking() {
+        let mut window = Window {
+            handle: None,
+            _thread_affinity: PhantomData,
+        };
+        let expected = PlatformError::destroyed_window();
+
+        assert_eq!(window.poll_event(), Err(expected));
+        assert_eq!(window.should_close(), Err(expected));
+        assert!(matches!(
+            window.native_handles(),
+            Err(error) if error == expected
+        ));
+        assert_eq!(window.destroy(), Ok(()));
+    }
 
     #[test]
     fn unknown_events_are_preserved() {

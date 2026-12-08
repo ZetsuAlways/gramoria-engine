@@ -68,6 +68,25 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 The initial `cargo check --workspace` was reported successful during bootstrap. The remaining commands are recommended checks and must not be marked as passed until executed against the current checkout.
 
+### 3.1 Win32 platform smoke test
+
+Run the native window example on the Windows x64 development target:
+
+```powershell
+cargo run -p engine-platform --example window_smoke
+```
+
+With the window open, verify and observe the printed events for:
+
+1. Resize the window several times; `Resized` should report client-area dimensions.
+2. Minimize and restore the window; zero-sized dimensions may occur while minimized, followed by the restored client size.
+3. Switch away with Alt+Tab and return; expect `FocusChanged { focused: false }` and then `true`.
+4. Press and release several keys; expect `KeyDown` and `KeyUp`, with repeat indicated on repeated key-down events.
+5. Move the mouse, click buttons, and use the vertical/horizontal wheel; expect the corresponding mouse events.
+6. Close the window; expect `CloseRequested`, followed by the example's successful destruction messages.
+
+This is a manual integration smoke test, not an automated proof of every input edge case. Record the exact environment, observed events, and any missing behavior in the milestone log. It does not validate Vulkan surface creation or presentation.
+
 ## 4. Native C compilation
 
 The planned platform sys crate will compile native C through a Cargo build script using the `cc` crate. When that build script is introduced:

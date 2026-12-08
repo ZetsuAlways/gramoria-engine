@@ -17,13 +17,15 @@
 
 #include "platform_win32.h"
 
+#define PLATFORM_PENDING_EVENT_CAPACITY 32u
+
 struct PlatformWindow {
     HWND hwnd;
     HINSTANCE instance;
     DWORD owner_thread_id;
     BOOL close_requested;
 
-    PlatformEvent pending_events[32];
+    PlatformEvent pending_events[PLATFORM_PENDING_EVENT_CAPACITY];
     uint32_t pending_event_count;
     uint64_t pending_event_dropped_count;
     BOOL pending_close_event;
@@ -272,8 +274,8 @@ static void platform_queue_pending_event(
         }
     }
 
-    if (window->pending_event_count >= 32u) {
-        remove_index = 32u;
+    if (window->pending_event_count >= PLATFORM_PENDING_EVENT_CAPACITY) {
+        remove_index = PLATFORM_PENDING_EVENT_CAPACITY;
 
         /* Prefer dropping a stale resize over input or focus transitions. */
         for (i = 0; i < window->pending_event_count; ++i) {
@@ -284,7 +286,7 @@ static void platform_queue_pending_event(
         }
 
         /* If there is no resize to discard, drop the oldest pending event. */
-        if (remove_index == 32u) {
+        if (remove_index == PLATFORM_PENDING_EVENT_CAPACITY) {
             remove_index = 0;
         }
 

@@ -80,7 +80,13 @@ Requested width and height describe the client area in physical pixels. The back
 
 ### Event polling
 
-`platform_window_poll_event` is non-blocking and returns at most one translated event per call. The implementation pumps native messages until it finds one event represented by the ABI or the OS message queue is empty. It does not add a second fixed-capacity event ring, so there is no engine-side queue-overflow policy in ABI v1.
+`platform_window_poll_event` is non-blocking and returns at most one translated event per call. It first checks the thread's `WM_QUIT` message, then drains any pending lifecycle event, then processes posted messages for the window.
+
+Win32 sends some lifecycle messages synchronously while the message pump is running. The window procedure stores resize and focus notifications in a bounded pending-event array with a capacity of 32. Consecutive pending resize notifications are coalesced so only the newest client size remains. If the queue is full, the backend drops an older resize notification first; if none exists, it drops the oldest pending event. The dropped-event counter is currently internal and is not exposed through ABI v1.
+
+Close requests use a separate sticky flag rather than the bounded queue, so queue overflow cannot discard the close notification. Keyboard and mouse messages are translated and returned directly from the message pump. Minimize may report a zero-sized client area; renderer code must defer swapchain creation/recreation until the client area is non-zero.
+
+The current `WM_QUIT` handling is per-window polling even though `WM_QUIT` belongs to a thread queue. This is acceptable for the current single-window smoke test but is a known multi-window limitation (see the known-issues log).
 
 The event payload uses these conventions:
 

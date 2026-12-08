@@ -1,9 +1,8 @@
 //! Raw FFI boundary for Gramoria's native Windows platform backend.
 //!
 //! This crate intentionally exposes C-compatible types and unsafe function
-//! declarations only. Safe ownership and event conversion belong in the
-//! higher-level `engine-platform` crate, which will be added to the workspace
-//! when that wrapper is implemented.
+//! declarations only. Safe ownership and event conversion live in the
+//! higher-level `engine-platform` crate.
 
 use core::ffi::{c_char, c_void};
 
