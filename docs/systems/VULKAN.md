@@ -1,6 +1,6 @@
 # Vulkan Runtime
 
-**Status:** M2.1 loader discovery is verified on Windows x64; M2.2 instance creation is implemented and awaiting target-machine verification.
+**Status:** M2.1 loader discovery and M2.2 instance lifecycle are verified on Windows x64. M3.1 Win32 surface ownership is implemented and awaiting target-machine verification.
 
 ## 1. Scope
 
@@ -68,3 +68,21 @@ Validation and debug-utils are optional and checked independently. Missing optio
 Run the commands in [Build and Test](../BUILD_AND_TEST.md). The loader diagnostics example reports global loader support. The instance diagnostics example attempts actual instance creation and reports which optional diagnostics were enabled.
 
 Successful instance creation still does not prove that a physical device supports `VK_KHR_swapchain`, that a queue can present to the engine's actual Win32 surface, or that a swapchain can be created. Those are M3/M4 acceptance requirements.
+
+## 7. M3.1 — Win32 surface ownership
+
+The engine now depends on the local `engine-platform` crate so the Vulkan backend can accept a safe `&Window` rather than caller-supplied raw handles.
+
+`VulkanInstance` stores a real borrow of `VulkanLoader`, not only a lifetime marker. This lets child dispatch objects use the same live `ash::Entry` that loaded the instance.
+
+`VulkanSurface<'instance, 'window, 'loader>` owns the `vk::SurfaceKHR` and the `VK_KHR_surface` dispatch object. It borrows both the originating `VulkanInstance` and the native `Window`. These borrows prevent either parent from being destroyed while the surface exists. Its `Drop` implementation destroys the surface before those borrows end.
+
+Creation obtains borrowed `HWND` and `HINSTANCE` values through `Window::native_handles()`, then calls `vkCreateWin32SurfaceKHR` through ash's `VK_KHR_win32_surface` dispatch. Native handles are not stored or transferred to Vulkan as owned resources.
+
+The `vulkan_surface_diagnostics` example creates a window, Vulkan instance, and surface, then explicitly destroys them in dependency order. Run it on the Windows x64 target:
+
+```powershell
+cargo run -p engine --example vulkan_surface_diagnostics
+```
+
+Implementation is not runtime verification. Surface creation, validation output, and teardown must be confirmed on the target Windows machine before M3.1 is considered verified. Physical-device enumeration and presentation support queries remain separate M3.2/M3.3 work.
