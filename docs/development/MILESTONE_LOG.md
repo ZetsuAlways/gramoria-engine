@@ -110,3 +110,19 @@ M2.2 does not create a surface or query physical devices; those belong to M3.
 ## M2 and later
 
 Use [Roadmap](../ROADMAP.md) for future acceptance criteria. Do not mark future milestones complete until tested.
+
+## M3 — Surface and physical-device selection
+
+### M3.1 — Win32 surface ownership (implementation added; runtime verification pending)
+
+- Added the local `engine-platform` dependency to the engine so surface creation consumes a safe `&Window`.
+- Changed `VulkanInstance` to retain its actual `VulkanLoader` borrow, ensuring child dispatch uses the same live Vulkan entry.
+- Added `VulkanSurface`, which owns `vk::SurfaceKHR` and borrows both the Vulkan instance and native window. Its destructor destroys the surface before either parent can be destroyed.
+- Added `vulkan_surface_diagnostics` to exercise window, instance, and surface creation/destruction on Windows.
+- [ ] Run `cargo fmt --all -- --check` on Windows x64 GNU.
+- [ ] Run `cargo check --workspace` on Windows x64 GNU.
+- [ ] Run `cargo test --workspace` on Windows x64 GNU.
+- [ ] Run `cargo clippy --workspace --all-targets -- -D warnings` on Windows x64 GNU.
+- [ ] Run `cargo run -p engine --example vulkan_surface_diagnostics` and record successful creation/teardown and validation output.
+
+M3.1 is not considered verified until the Windows runtime diagnostic succeeds. Device inventory and presentation support remain pending M3.2/M3.3.
