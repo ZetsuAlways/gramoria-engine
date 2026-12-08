@@ -174,6 +174,26 @@ Expected successful output includes surface creation, surface destruction, and V
 
 This verifies only instance-to-window surface creation and teardown. It does not enumerate physical devices, query queue-family presentation support, create a logical device, or present a frame.
 
+### 6.4 Physical-device and surface capability inventory
+
+Run on Windows x64:
+
+```powershell
+cargo run -p engine --example vulkan_device_inventory
+```
+
+This creates a temporary Win32 window and Vulkan surface, then inventories every physical device returned by the Vulkan instance. For each device it reports:
+
+- Device name, type, vendor/device IDs, physical-device API version, and raw driver-version value.
+- Device extensions and `VK_KHR_swapchain` availability.
+- The complete Vulkan 1.0 core feature structure, plus a concise subset for quick inspection.
+- Queue-family count, queue flags, timestamp bits, transfer granularity, and per-family surface-present support.
+- Surface image-count and extent limits, transforms, usage flags, composite-alpha support, formats, and present modes.
+
+The raw driver-version value is intentionally not decoded because its encoding is vendor-specific. Queue-family present support is queried against the exact surface created by this example.
+
+This is an inventory only. It does not create a logical device, enable any queried feature, select an adapter, create a swapchain, or present a frame. Record the complete output, especially whether each physical device supports `VK_KHR_swapchain`, a graphics queue, a present queue, and nonempty surface format/present-mode lists.
+
 ## 7. Evidence policy
 
 For every test, record:
